@@ -2,6 +2,34 @@
 
 Choices made where the paper is silent. Newest phase first.
 
+## Phase 2, 23 December 2026
+
+**Two doors, as the owner asked.** All text goes through one intake: news, filings, posts, scrapes and typed notes. The only structured source is NSE. This replaces the paper's four kinds of connector.
+
+**The paper's tiers are kept as a label.** The evidence rule needs to know how much a source can prove. The label is looked up from the publisher's web address after the text is stored. It never changes how a text is handled. An address that is not listed gets the weakest label.
+
+**A page is not believed about itself.** The address must come from the scraper or the person, never from the page. Otherwise any page could call itself a government site.
+
+**A feed is a way in. A publisher is who speaks.** The licence note belongs to the feed (rule EXT-3), the label to the publisher. So one news API needs one note, not one for each newspaper in it.
+
+**Times.** Without a zone, a time is Indian. 03/04/2026 is 3 April. A time that cannot be read is refused. Live text is dated by its arrival, whatever it claims. Old text (`--backfill`) is dated by publication plus a lag, with a day more when only a date is given.
+
+**Old NSE prices count as known from 8 pm.** The daily run freezes at 15:45, before the close is published. So a day's own close can never be used that day.
+
+**Copies.** A copy is found through a sample of five-word pieces, then confirmed on the full texts. The paper suggests MinHash, which estimates the likeness of whole texts and misses shortened copies. Two texts that credit the same agency within 72 hours and share half their wording are one story.
+
+**Unclear names stay unlinked.** "Scorpio" needs a word about vehicles nearby. "Tata Motors" fits two listed companies since the 2025 split, so it needs a word about cars or trucks. Phase 3 can let a model choose.
+
+**Names and owners are dated by when we loaded them.** An edit to `companies.yaml` adds and closes rows and never deletes. A lookup for an earlier day still gives the earlier answer.
+
+**The 50 companies were chosen by the coding model** from the sectors in Section 23, because no list was given. Symbols, ISINs and listing dates come from NSE's list. Brands and other names were typed from general knowledge and need a check.
+
+**Prices are adjusted when read.** Splits, bonuses and dividends are applied to a copy, using only actions known at that moment. A bonus of preference shares or debentures is not a share bonus. Rights issues and demergers are not adjusted, so they show up as unexplained moves.
+
+**Not built:** PDF and scanned documents, translation and embeddings. The first belongs with filings in phase 4. The other two need a model.
+
+**Library.** trafilatura: finds the article inside a web page. This is hard to do well by hand.
+
 ## Phase 1, 23 December 2026
 
 **Layout.** The paper's tree sits inside a Python package named `sutra`, because top-level packages called `core`, `db` or `text` would clash with others. Folders for later phases are created when their phase starts.

@@ -9,4 +9,7 @@ dist/
 *.duckdb
 *.duckdb.wal
 data/
+# Licensed prices and collected texts must never reach a public repository.
+/inbox/
+/nse/
 .env

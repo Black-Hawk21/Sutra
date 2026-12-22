@@ -1,0 +1,15 @@
+# Settings for the invented example data. The real ones are in sutra/config/intake.yaml.
+feeds:
+  typed:   {licence: "Invented example.", max_gap_hours: null, backfill_lag_hours: 24}
+  json:    {licence: "Invented example.", max_gap_hours: 24, backfill_lag_hours: 24}
+  scrapes: {licence: "Invented example.", max_gap_hours: 24, backfill_lag_hours: 24}
+  nse:     {licence: "Invented example.", max_gap_hours: 72, backfill_lag_hours: 20}
+publishers:
+  official: [ministry.example]
+  measured: []
+  news: [daily.example, herald.example]
+  social: []
+agencies:
+  ena: [ENA, Example News Agency]
+copies: {similarity: 0.8, window_days: 30, agency_window_hours: 72, agency_words: 0.5}
+quality: {document_count: [0.5, 2.0], price_move: 0.20}

@@ -27,3 +27,6 @@ jobs:
       - run: pip install -e ".[dev,postgres]"
       - run: pytest
       - run: python -m sutra demo
+      - run: >-
+          python -m sutra daily --db try.duckdb --settings examples/intake.yaml
+          --companies examples/companies.yaml --inbox examples/inbox --nse examples/nse

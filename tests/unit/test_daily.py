@@ -1,0 +1,97 @@
+"""The whole job on the INVENTED data in examples/."""
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+from conftest import ist
+
+from sutra.clean.market import history
+from sutra.config import load_intake
+from sutra.connectors.text import TextIntake
+from sutra.daily import run_daily, show
+from sutra.validate.quality import run_checks
+
+EXAMPLES = Path(__file__).parents[2] / "examples"
+NOW = ist(2026, 12, 22, 20, 0)
+
+
+@pytest.fixture
+def run(empty_db):
+    settings = load_intake(EXAMPLES / "intake.yaml")
+    return lambda now=NOW, **k: run_daily(
+        empty_db, settings, EXAMPLES / "inbox", EXAMPLES / "nse",
+        companies=EXAMPLES / "companies.yaml", now=lambda: now, **k)
+
+
+def status(report):
+    return {(c["name"], c["subject"]): c["status"] for c in report.checks}
+
+
+def test_the_daily_job(run, empty_db, capsys):
+    report = run()
+    assert {f: c["new"] for f, c in report.text.items()} == {"json": 3, "scrapes": 1, "typed": 1}
+    assert (report.documents, report.origins) == (5, 4)       # two papers, one agency story
+    assert report.companies == {"company:example-motors": 4, "company:example-parts": 2}
+    checks = status(report)
+    # A split with a bonus explains one fall of 95%. Nothing explains the other.
+    assert checks["price_move", "company:example-parts"] == "alert"
+    assert ("price_move", "company:example-motors") not in checks
+    assert history(empty_db, "company:example-motors", NOW)[-1]["change"] == pytest.approx(.02)
+    show(report)
+    assert "blog.example (1)" in capsys.readouterr().out
+
+
+def test_a_split_that_nobody_told_us_about_raises_an_alert(empty_db, tmp_path):
+    """The share even has a new ISIN, so by ISIN there is nothing to compare."""
+    for path in (EXAMPLES / "nse").glob("BhavCopy*"):
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    report = run_daily(empty_db, load_intake(EXAMPLES / "intake.yaml"), nse=tmp_path,
+                       companies=EXAMPLES / "companies.yaml", now=lambda: NOW)
+    assert status(report)["price_move", "company:example-motors"] == "alert"
+
+
+def test_ARC_2_a_second_run_adds_nothing(run, empty_db):
+    run()
+    tables = ("raw_document", "clean_document", "passage", "price_day", "corporate_action",
+              "edge", "entity_alias", "quarantine")
+    before = {t: empty_db.query(f"SELECT COUNT(*) AS n FROM {t}") for t in tables}
+    again = run(NOW + timedelta(hours=1))
+    assert again.cleaned == 0
+    assert {t: empty_db.query(f"SELECT COUNT(*) AS n FROM {t}") for t in tables} == before
+
+
+def test_EXT_4_a_silent_feed_raises_an_alert(run, empty_db):
+    run()
+    settings = load_intake(EXAMPLES / "intake.yaml")
+
+    def feed(hours):
+        when = NOW + timedelta(hours=hours)
+        return {c["subject"]: c["status"] for c in run_checks(empty_db, settings, "x", when)
+                if c["name"] == "feed"}
+    assert feed(47) == {"typed": "ok", "json": "ok", "scrapes": "ok", "nse": "ok"}
+    assert feed(49) == {"typed": "ok", "json": "alert", "scrapes": "alert", "nse": "ok"}
+
+
+def test_an_unusual_number_of_texts_raises_an_alert(db, intake):
+    for day in range(1, 21):
+        door = TextIntake(db, intake, now=lambda d=day: NOW - timedelta(days=d))
+        for n in range(10):
+            door.add(f"note {day} {n}")
+    door = TextIntake(db, intake, now=lambda: NOW)
+
+    def check():
+        return next(c["status"] for c in run_checks(db, intake, "x", NOW, now=lambda: NOW)
+                    if c["name"] == "document_count")
+    results = []
+    for n in range(25):
+        if n in (3, 10, 24):
+            results.append(check())
+            db.query("DELETE FROM quality_check")
+        door.add(f"today {n}")
+    assert results == ["alert", "ok", "alert"]
+
+
+def test_a_feed_that_is_off_is_reported_and_the_rest_runs(empty_db):
+    report = run_daily(empty_db, load_intake(), EXAMPLES / "inbox", EXAMPLES / "nse",
+                       now=lambda: NOW)
+    assert set(report.off) == {"json", "scrapes", "nse"} and report.text["typed"]["new"] == 1

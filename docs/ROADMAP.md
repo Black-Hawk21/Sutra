@@ -11,24 +11,28 @@ From Section 23 of the paper. Do not start a phase until the one before it passe
 
 Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as-of query), RTR-1, RTR-2, and the storing half of ARC-1, EXT-5, MAT-1 and RTR-3. The outcomes of G1, G6 and G13 are checked at the level of the maths. The full tests need their phases.
 
-## Phase 2. Data
+## Phase 2. Data: built, waiting for real data
 
-- [ ] One official, one news, one measured and one price connector (EXT-1 to EXT-5)
-- [ ] Cleaning, duplicates, units (CLN-1 to CLN-3)
-- [ ] Entity service for 50 companies (CLN-4)
-- [ ] G4, G8 and G10 pass; quality gates run daily
-
-Needed first: the list of 50 companies; which four sources, with a written licence note for each; whether NSE's non-display policy covers this use.
+- [x] One intake for all text: JSON, scrapes, tables, typed (EXT-1, EXT-2, EXT-3, EXT-5)
+- [x] NSE reader: prices, corporate actions, securities, index lists
+- [x] Cleaning, copies, units (CLN-1 to CLN-3), and removal of deleted posts (TXT-8)
+- [x] Entity service with a first list of 50 companies (CLN-4)
+- [x] Quality checks (EXT-4 and Table 8, except scanned text, translation and number size)
+- [x] G4, G8 and G10 pass
+- [ ] Licence notes filled in for the feeds you use, NSE included
+- [ ] The daily job has run on real data for a week, and the alerts make sense
+- [ ] Someone has checked the names and brands in `companies.yaml`
 
 ## Phase 3. Events
 
 - [ ] Event extraction, stages, threads and surprise (EVT-1 to EVT-6)
 - [ ] G5 and G7 pass; a person agrees with the stage on 90% of 100 events
 
-Needed first: two model families with API keys; someone to label 100 events.
+Needed first: two model families with API keys; a translator and an embedding model; someone to label 100 events.
 
 ## Phase 4. Text I
 
+- [ ] Reading PDF filings, with text recognition for scans
 - [ ] Claims, belief ledger, base rates, source records, for news and filings (TXT-1 to TXT-6, TXT-9, TXT-10)
 - [ ] G11, G12, G14 and G16 pass; 90% of 300 checked claims are right; the ladder of baselines runs
 
@@ -46,8 +50,6 @@ Needed first: two model families with API keys; someone to label 100 events.
 
 - [ ] Materiality, awareness, router, ledger integration (MAT-1 to MAT-3, AWR-1 to AWR-3, RTR-1 to RTR-3)
 - [ ] G1, G6 and G9 pass
-
-Needed first: a yes or no on issue 4, the change to equation (6).
 
 ## Phase 8. Text II
 

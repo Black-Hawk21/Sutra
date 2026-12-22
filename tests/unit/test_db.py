@@ -17,7 +17,18 @@ def test_the_papers_schema_is_unchanged(name):
 
 def test_schema_can_be_applied_twice(db):
     db.create_schema()
-    assert len(db.query("SELECT * FROM schema_applied")) == 3 + db.postgres
+    applied = {r["name"] for r in db.query("SELECT name FROM schema_applied")}
+    files = {p.name for p in Path(sutra.db.__file__).parent.glob("*.sql")}
+    assert applied == {f for f in files if db.postgres or not f.startswith("postgres")}
+
+
+def test_a_phase_1_database_can_be_upgraded(empty_db):
+    """What a database made before phase 2 looks like."""
+    first = ["schema.sql", "schema_text.sql", "schema_additions.sql"]
+    empty_db.create_schema(first + ["postgres_guards.sql"] * empty_db.postgres)
+    assert "clean_version" not in empty_db.columns("clean_document")
+    empty_db.create_schema()
+    assert "clean_version" in empty_db.columns("clean_document")
 
 
 def test_an_applied_schema_file_may_not_change(db, monkeypatch):

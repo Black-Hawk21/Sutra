@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "totalResults": 3,
+ "articles": [
+  {
+   "source": {
+    "id": null,
+    "name": "Daily Example"
+   },
+   "title": "Example Motors wins order for 1,200 SUVs",
+   "url": "https://daily.example/business/order",
+   "publishedAt": "2026-12-21T09:10:00Z",
+   "description": "Example Motors has won an order.",
+   "content": "EXAMPLE CITY (ENA): Example Motors has won an order for 1,200 Comet SUVs from the state of Example Pradesh, the company said on Monday. The order is worth Rs 155 crore and deliveries will begin in March 2027. The vehicles will be used by district offices. The company said it would supply spare parts and service for five years under the same contract. A spokesperson said the plant in Example Nagar has enough capacity to meet the schedule without new investment. The state had asked for bids in September and received four. Officials said the lowest bid was chosen after a technical review that lasted six weeks. The finance department approved the purchase last week."
+  },
+  {
+   "source": {
+    "id": null,
+    "name": "Herald Example"
+   },
+   "title": "State to buy 1,200 Comet SUVs",
+   "url": "https://www.herald.example/state/suv",
+   "publishedAt": "2026-12-21T11:30:00Z",
+   "description": "State places order.",
+   "content": "<p>Example Motors has won an order for 1,200 Comet SUVs from the state of Example Pradesh, the company said on Monday. The order is worth Rs 155 crore and deliveries will begin in March 2027. The vehicles will be used by district offices. The company said it would supply spare parts and service for five years under the same contract. A spokesperson said the plant in Example Nagar has enough capacity to meet the schedule without new investment.</p><p>(With inputs from ENA)</p>"
+  },
+  {
+   "source": {
+    "id": null,
+    "name": "Some Blog"
+   },
+   "title": "Why Example Parts could gain from the SUV order",
+   "url": "https://blog.example/parts",
+   "publishedAt": "2026-12-21T15:00:00Z",
+   "description": "Every Comet carries brakes and lamps made by Example Parts, so the order may help the supplier as well.",
+   "content": "Every Comet carries brakes and lamps made by Exam… [+2140 chars]"
+  }
+ ]
+}

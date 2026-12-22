@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Companies",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["near", "companies", "related"],
+  "properties": {
+    "near": {
+      "type": "object",
+      "required": ["shares"],
+      "additionalProperties": {"type": "array", "items": {"type": "string", "minLength": 1}}
+    },
+    "companies": {"type": "array", "items": {"$ref": "#/$defs/company"}},
+    "related": {"type": "array", "items": {"$ref": "#/$defs/company"}}
+  },
+  "$defs": {
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "sector"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+        "name": {"type": "string", "minLength": 1},
+        "nse": {"type": "string", "minLength": 1},
+        "exchange": {"type": "string", "minLength": 1},
+        "symbol": {"type": "string", "minLength": 1},
+        "isin": {"type": "string", "minLength": 1},
+        "listed": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\d$"},
+        "sector": {"type": "string", "minLength": 1},
+        "also": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "unclear": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "near": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "brands": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "unclear_brands": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "not": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "same": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "share"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+            }
+          }
+        },
+        "source": {"type": "string", "minLength": 1}
+      },
+      "dependentRequired": {"isin": ["listed"], "nse": ["isin"]}
+    }
+  }
+}

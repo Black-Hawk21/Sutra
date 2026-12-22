@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from sutra import clock
-from sutra.config import load_config
+from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core, text_core
 from sutra.db import Database
 
@@ -62,3 +62,11 @@ def empty_db(request):
 def db(empty_db):
     empty_db.create_schema()
     return empty_db
+
+
+@pytest.fixture
+def intake():
+    """The real settings, with every feed switched on for the tests."""
+    settings = load_intake()
+    feeds = {name: {**feed, "licence": "test"} for name, feed in settings["feeds"].items()}
+    return Config({**settings, "feeds": feeds})

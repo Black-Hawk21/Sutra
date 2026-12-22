@@ -1,6 +1,6 @@
 # Rules for a coding model
 
-You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phase 1 is done. The next is phase 2 in `docs/ROADMAP.md`.
+You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 and 2 are built. The next is phase 3 in `docs/ROADMAP.md`.
 
 These rules come from Appendix F of the paper.
 
@@ -22,4 +22,7 @@ In this repository:
 - Never edit a schema file that is already in `Database.create_schema`. Add a new one to its list.
 - After changing a prompt, raise its version and update its hash in `sutra/prompts/versions.yaml`, then run `python tests/fixtures/make_llm_replay.py`.
 - Put fetched text in `documents=`, never in `inputs=`, when calling `Client.ask`.
+- All text goes through `TextIntake`, whatever its source. Do not add a separate path for a kind of source: add its address to `publishers` in `intake.yaml`.
+- Read text with `documents(db, version, as_of)`, prices with `history(db, company, as_of)` and names with `Names(db, as_of)`. Never query those tables directly.
+- Raise `CODE` in `sutra/clean/run.py` when a change there alters what comes out.
 - Read the open questions for your phase in `docs/PAPER_ISSUES.md` first.

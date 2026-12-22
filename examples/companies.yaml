@@ -1,0 +1,10 @@
+# Two INVENTED companies.
+near:
+  autos: [car, cars, SUV, SUVs, vehicle, vehicles]
+  shares: [shares, stock, results]
+companies:
+  - {id: example-motors, name: Example Motors Limited, nse: EXMOTOR, isin: INE000X01014, listed: 2010-01-04, sector: autos,
+     also: [Example Motors], brands: [Examplar], unclear_brands: [Comet]}
+  - {id: example-parts, name: Example Parts Limited, nse: EXPARTS, isin: INE000Y01012, listed: 2012-06-01, sector: autos,
+     also: [Example Parts]}
+related: []

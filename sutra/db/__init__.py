@@ -66,12 +66,19 @@ class Database:
             raise
         self._con.execute("COMMIT")
 
-    def create_schema(self):
+    def columns(self, table):
+        """Names of the columns of a table."""
+        cursor = self._con.execute(f"SELECT * FROM {table} LIMIT 0")
+        return [column[0] for column in cursor.description]
+
+    def create_schema(self, files=None):
         """Applies each schema file once. Later phases add files to this list
         and never edit one that has been applied."""
-        files = ["schema.sql", "schema_text.sql", "schema_additions.sql"]
-        if self.postgres:
-            files.append("postgres_guards.sql")
+        if files is None:
+            files = ["schema.sql", "schema_text.sql", "schema_additions.sql",
+                     "schema_phase2.sql"]
+            if self.postgres:
+                files += ["postgres_guards.sql", "postgres_guards_phase2.sql"]
         self.query("CREATE TABLE IF NOT EXISTS schema_applied "
                    "(name TEXT PRIMARY KEY, sha256 TEXT NOT NULL)")
         done = {r["name"]: r["sha256"] for r in self.query("SELECT * FROM schema_applied")}

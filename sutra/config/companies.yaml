@@ -1,0 +1,161 @@
+# The first 50 companies: autos, consumer goods, capital goods, chemicals and
+# defence, as Section 23 suggests. Edit this file freely, then run
+# "python -m sutra daily". Changes are dated, so past results stay as they were.
+#
+# nse, isin, name and listed come from NSE's list of securities, read on
+# 22 December 2026: https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv
+# Brands and other names were typed from general knowledge. They need a check by
+# someone who knows the companies.
+#
+#   also     clear names              brands          clear product names
+#   unclear  names or words that mean the company only when a word from "near"
+#            (or from its sector's list) is close by. Same for unclear_brands
+#   same     a spelling that belongs to another brand in the list
+#   not      longer names that contain one of these but belong to someone else
+
+near:
+  autos: [car, cars, SUV, SUVs, vehicle, vehicles, dealer, dealers, sedan, hatchback, showroom,
+          automaker, carmaker, petrol, diesel, bike, bikes, motorcycle, motorcycles, scooter,
+          scooters, two-wheeler, two-wheelers, EV, गाड़ी, कार]
+  consumer: [FMCG, brand, brands, shampoo, soap, detergent, biscuit, biscuits, tea, coffee,
+             oil, toothpaste, paint, paints, jewellery, watch, watches, snacks, noodles]
+  capital: [order, orders, turbine, turbines, transformer, transformers, engineering,
+            contract, metro, power, plant]
+  chemicals: [chemical, chemicals, fluorochemicals, agrochemical, agrochemicals, fertiliser,
+              refrigerant, packaging, plant]
+  defence: [defence, defense, navy, army, "air force", missile, missiles, radar, radars,
+            aircraft, helicopter, helicopters, warship, warships, submarine, shipyard, DRDO,
+            "Ministry of Defence"]
+  shares: [shares, share, stock, stocks, scrip, results, profit, revenue, dividend, investors,
+           NSE, BSE, Q1, Q2, Q3, Q4]
+
+companies:
+  # ---------- autos ----------
+  - {id: maruti, name: Maruti Suzuki India Limited, nse: MARUTI, isin: INE585B01010, listed: 2003-07-09, sector: autos,
+     also: [Maruti Suzuki, Maruti, MSIL, मारुति], brands: [Brezza, Ertiga, Fronx, WagonR, Wagon R, Dzire, Jimny, Invicto],
+     unclear_brands: [Swift, Baleno, Alto, Grand Vitara, Celerio, Ignis, Victoris]}
+  - {id: mahindra, name: Mahindra & Mahindra Limited, nse: M&M, isin: INE101A01026, listed: 1996-01-03, sector: autos,
+     also: [Mahindra & Mahindra, Mahindra and Mahindra, M&M], unclear: [Mahindra, महिंद्रा],
+     brands: [XUV700, XUV 3XO, XEV 9e, Thar Roxx, Mahindra Scorpio, Mahindra Thar, Scorpio-N], unclear_brands: [Scorpio, Thar, Bolero, Marazzo, स्कॉर्पियो], same: {स्कॉर्पियो: Scorpio},
+     not: [Tech Mahindra, Kotak Mahindra, Mahindra Finance, Mahindra & Mahindra Financial Services, Mahindra Lifespace, Mahindra Lifespaces, Mahindra Logistics, Mahindra Holidays, Mahindra University, Swaraj Engines, Anand Mahindra]}
+  - {id: tmpv, name: Tata Motors Passenger Vehicles Limited, nse: TMPV, isin: INE155A01022, listed: 1998-07-22, sector: autos,
+     also: [Tata Motors Passenger Vehicles, TMPV, Jaguar Land Rover, JLR], brands: [Tiago, Altroz, Curvv, Tata Nexon, Tata Punch, Tata Sierra, Tata Harrier, Tata Safari],
+     unclear: [Tata Motors], near: [passenger vehicle, passenger vehicles, PV, car, cars, SUV, SUVs, JLR, Nexon, Punch, Harrier],
+     unclear_brands: [Nexon, Harrier]}
+  - {id: tmcv, name: Tata Motors Limited, nse: TMCV, isin: INE1TAE01010, listed: 2025-11-12, sector: autos,
+     also: [TMCV], unclear: [Tata Motors], near: [commercial vehicle, commercial vehicles, CV, truck, trucks, bus, buses, tipper, Iveco], brands: [Tata Ace]}
+  - {id: bajaj-auto, name: Bajaj Auto Limited, nse: BAJAJ-AUTO, isin: INE917I01010, listed: 2008-05-26, sector: autos,
+     also: [Bajaj Auto], brands: [Bajaj Pulsar, Bajaj Chetak], unclear_brands: [Pulsar, Chetak, Dominar]}
+  - {id: hero, name: Hero MotoCorp Limited, nse: HEROMOTOCO, isin: INE158A01026, listed: 2003-04-11, sector: autos,
+     also: [Hero MotoCorp, Hero Motocorp], brands: [Hero Splendor, HF Deluxe], unclear_brands: [Splendor, Xpulse, Karizma]}
+  - {id: eicher, name: Eicher Motors Limited, nse: EICHERMOT, isin: INE066A01021, listed: 2004-09-07, sector: autos,
+     also: [Eicher Motors, Royal Enfield], brands: [Classic 350, Hunter 350], unclear: [Eicher]}
+  - {id: tvs-motor, name: TVS Motor Company Limited, nse: TVSMOTOR, isin: INE494B01023, listed: 2000-08-02, sector: autos,
+     also: [TVS Motor, TVS Motor Company, TVS Motors], brands: [iQube, Ntorq, TVS Apache, TVS Jupiter]}
+  - {id: ashok-leyland, name: Ashok Leyland Limited, nse: ASHOKLEY, isin: INE208A01029, listed: 1995-05-25, sector: autos,
+     also: [Ashok Leyland]}
+  - {id: hyundai-india, name: Hyundai Motor India Limited, nse: HYUNDAI, isin: INE0V6F01027, listed: 2024-10-22, sector: autos,
+     also: [Hyundai Motor India, Hyundai India, HMIL], unclear: [Hyundai], near: [India, Indian, Creta, Venue, Chennai, Sriperumbudur],
+     brands: [Hyundai Creta, Hyundai Venue], unclear_brands: [Creta, Verna, Alcazar],
+     not: [Hyundai Motor Company, Hyundai Motor Group, HD Hyundai, Hyundai Heavy Industries, Hyundai Engineering]}
+  - {id: force, name: FORCE MOTORS LTD, nse: FORCEMOT, isin: INE451A01017, listed: 2024-02-14, sector: autos,
+     also: [Force Motors], brands: [Force Gurkha, Force Traveller, Force Urbania]}
+  - {id: escorts-kubota, name: Escorts Kubota Limited, nse: ESCORTS, isin: INE042A01014, listed: 1995-03-01, sector: autos,
+     also: [Escorts Kubota], brands: [Farmtrac, Powertrac]}
+  - {id: ola-electric, name: Ola Electric Mobility Limited, nse: OLAELEC, isin: INE0LXG01040, listed: 2024-08-09, sector: autos,
+     also: [Ola Electric, Ola Electric Mobility]}
+  - {id: motherson, name: Samvardhana Motherson International Limited, nse: MOTHERSON, isin: INE775A01035, listed: 1996-08-14, sector: autos,
+     also: [Samvardhana Motherson, SAMIL], unclear: [Motherson], not: [Motherson Sumi Wiring, Motherson Sumi Wiring India]}
+
+  # ---------- consumer goods ----------
+  - {id: hul, name: Hindustan Unilever Limited, nse: HINDUNILVR, isin: INE030A01027, listed: 1995-07-06, sector: consumer,
+     also: [Hindustan Unilever, HUL], brands: [Surf Excel, Brooke Bond, Glow & Lovely, Lifebuoy], unclear_brands: [Horlicks, Dove, Vim, Bru]}
+  - {id: itc, name: ITC Limited, nse: ITC, isin: INE154A01025, listed: 1995-08-23, sector: consumer,
+     also: [ITC Limited, ITC Ltd], unclear: [ITC], near: [cigarette, cigarettes, FMCG, paperboards, shares, stock, dividend, Sunfeast, Aashirvaad],
+     brands: [Aashirvaad, Sunfeast, YiPPee], not: [ITC Hotels, ITC Infotech, input tax credit (ITC)]}
+  - {id: nestle-india, name: Nestle India Limited, nse: NESTLEIND, isin: INE239A01024, listed: 2023-08-01, sector: consumer,
+     also: [Nestle India, Nestlé India], unclear: [Nestle, Nestlé], near: [India, Indian, Maggi], brands: [Maggi], unclear_brands: [Nescafe]}
+  - {id: britannia, name: Britannia Industries Limited, nse: BRITANNIA, isin: INE216A01030, listed: 1998-11-05, sector: consumer,
+     also: [Britannia Industries], unclear: [Britannia], brands: [NutriChoice, Milk Bikis, Britannia Good Day]}
+  - {id: dabur, name: Dabur India Limited, nse: DABUR, isin: INE016A01026, listed: 1999-04-28, sector: consumer,
+     also: [Dabur India, Dabur], brands: [Hajmola, Odonil], unclear_brands: [Vatika]}
+  - {id: marico, name: Marico Limited, nse: MARICO, isin: INE196A01026, listed: 1996-05-01, sector: consumer,
+     also: [Marico], brands: [Saffola, Set Wet, Parachute Advansed], unclear_brands: [Parachute, Livon]}
+  - {id: godrej-consumer, name: Godrej Consumer Products Limited, nse: GODREJCP, isin: INE102D01028, listed: 2001-06-20, sector: consumer,
+     also: [Godrej Consumer Products, Godrej Consumer, GCPL], brands: [Cinthol, Goodknight, Good Knight]}
+  - {id: tata-consumer, name: TATA CONSUMER PRODUCTS LIMITED, nse: TATACONSUM, isin: INE192A01025, listed: 1998-11-18, sector: consumer,
+     also: [Tata Consumer Products, Tata Consumer, TCPL], brands: [Tata Tea, Tata Salt, Tetley, Tata Sampann]}
+  - {id: colgate-india, name: Colgate Palmolive (India) Limited, nse: COLPAL, isin: INE259A01022, listed: 2007-12-17, sector: consumer,
+     also: [Colgate Palmolive (India), Colgate-Palmolive (India), Colgate Palmolive India, Colgate-Palmolive India], unclear: [Colgate, Colgate-Palmolive], near: [India, Indian]}
+  - {id: titan, name: Titan Company Limited, nse: TITAN, isin: INE280A01028, listed: 2004-09-24, sector: consumer,
+     also: [Titan Company], unclear: [Titan], near: [Tanishq, jewellery, watches, CaratLane, shares, stock, Tata], brands: [Tanishq, CaratLane], unclear_brands: [Fastrack]}
+  - {id: asian-paints, name: Asian Paints Limited, nse: ASIANPAINT, isin: INE021A01026, listed: 1995-05-31, sector: consumer,
+     also: [Asian Paints]}
+  - {id: voltas, name: Voltas Limited, nse: VOLTAS, isin: INE226A01021, listed: 1995-04-12, sector: consumer,
+     also: [Voltas, Voltas Beko]}
+
+  # ---------- capital goods ----------
+  - {id: larsen, name: Larsen & Toubro Limited, nse: LT, isin: INE018A01030, listed: 2004-06-23, sector: capital,
+     also: [Larsen & Toubro, Larsen and Toubro, L&T],
+     not: [L&T Technology Services, L&T Finance, L&T Finance Holdings, L&T Mutual Fund, L&T Infotech, Larsen & Toubro Infotech]}
+  - {id: siemens-india, name: Siemens Limited, nse: SIEMENS, isin: INE003A01024, listed: 1995-09-06, sector: capital,
+     also: [Siemens Limited, Siemens Ltd, Siemens India], unclear: [Siemens], near: [India, Indian],
+     not: [Siemens Energy, Siemens Energy India, Siemens Healthineers, Siemens AG, Siemens Gamesa]}
+  - {id: abb-india, name: ABB India Limited, nse: ABB, isin: INE117A01022, listed: 1995-02-08, sector: capital,
+     also: [ABB India], unclear: [ABB], near: [India, Indian]}
+  - {id: bhel, name: Bharat Heavy Electricals Limited, nse: BHEL, isin: INE257A01026, listed: 2003-11-11, sector: capital,
+     also: [Bharat Heavy Electricals, BHEL]}
+  - {id: cummins-india, name: Cummins India Limited, nse: CUMMINSIND, isin: INE298A01020, listed: 1995-03-29, sector: capital,
+     also: [Cummins India], unclear: [Cummins], near: [India, Indian, Pune]}
+  - {id: thermax, name: Thermax Limited, nse: THERMAX, isin: INE152A01029, listed: 1995-08-30, sector: capital,
+     also: [Thermax]}
+  - {id: kec, name: KEC International Limited, nse: KEC, isin: INE389H01022, listed: 2006-03-10, sector: capital,
+     also: [KEC International]}
+  - {id: beml, name: BEML Limited, nse: BEML, isin: INE258A01024, listed: 2003-11-05, sector: capital,
+     also: [BEML], not: [BEML Land Assets]}
+
+  # ---------- chemicals ----------
+  - {id: srf, name: SRF Limited, nse: SRF, isin: INE647A01010, listed: 2003-08-18, sector: chemicals,
+     also: [SRF Limited, SRF Ltd], unclear: [SRF], near: [fluorochemicals, refrigerant, packaging, chemicals, shares, stock]}
+  - {id: pidilite, name: Pidilite Industries Limited, nse: PIDILITIND, isin: INE318A01026, listed: 1995-03-29, sector: chemicals,
+     also: [Pidilite Industries, Pidilite], brands: [Fevicol, Fevikwik, Dr. Fixit]}
+  - {id: upl, name: UPL Limited, nse: UPL, isin: INE628A01036, listed: 2004-01-23, sector: chemicals,
+     also: [UPL Limited, UPL Ltd], unclear: [UPL], near: [agrochemical, agrochemicals, crop protection, shares, stock]}
+  - {id: pi-industries, name: PI Industries Limited, nse: PIIND, isin: INE603J01030, listed: 2011-06-15, sector: chemicals,
+     also: [PI Industries]}
+  - {id: deepak-nitrite, name: Deepak Nitrite Limited, nse: DEEPAKNTR, isin: INE288B01029, listed: 2010-09-29, sector: chemicals,
+     also: [Deepak Nitrite]}
+  - {id: aarti-industries, name: Aarti Industries Limited, nse: AARTIIND, isin: INE769A01020, listed: 1995-02-08, sector: chemicals,
+     also: [Aarti Industries]}
+  - {id: tata-chemicals, name: Tata Chemicals Limited, nse: TATACHEM, isin: INE092A01019, listed: 1999-04-01, sector: chemicals,
+     also: [Tata Chemicals]}
+  - {id: navin-fluorine, name: Navin Fluorine International Limited, nse: NAVINFLUOR, isin: INE048G01026, listed: 2007-06-01, sector: chemicals,
+     also: [Navin Fluorine, Navin Fluorine International]}
+
+  # ---------- defence ----------
+  - {id: hal, name: Hindustan Aeronautics Limited, nse: HAL, isin: INE066F01020, listed: 2018-03-28, sector: defence,
+     also: [Hindustan Aeronautics, HAL], brands: [LCA Tejas, Tejas Mk1A, Tejas Mk-1A], unclear_brands: [Tejas, Dhruv, Prachand]}
+  - {id: bel, name: Bharat Electronics Limited, nse: BEL, isin: INE263A01024, listed: 2000-07-19, sector: defence,
+     also: [Bharat Electronics, BEL]}
+  - {id: bdl, name: Bharat Dynamics Limited, nse: BDL, isin: INE171Z01026, listed: 2018-03-23, sector: defence,
+     also: [Bharat Dynamics], unclear: [BDL]}
+  - {id: mazagon-dock, name: Mazagon Dock Shipbuilders Limited, nse: MAZDOCK, isin: INE249Z01020, listed: 2020-10-12, sector: defence,
+     also: [Mazagon Dock Shipbuilders, Mazagon Dock], unclear: [MDL]}
+  - {id: cochin-shipyard, name: Cochin Shipyard Limited, nse: COCHINSHIP, isin: INE704P01025, listed: 2017-08-11, sector: defence,
+     also: [Cochin Shipyard]}
+  - {id: grse, name: Garden Reach Shipbuilders & Engineers Limited, nse: GRSE, isin: INE382Z01011, listed: 2018-10-10, sector: defence,
+     also: [Garden Reach Shipbuilders, Garden Reach Shipbuilders & Engineers, GRSE]}
+  - {id: zen-technologies, name: Zen Technologies Limited, nse: ZENTEC, isin: INE251B01027, listed: 2015-03-30, sector: defence,
+     also: [Zen Technologies]}
+  - {id: solar-industries, name: Solar Industries India Limited, nse: SOLARINDS, isin: INE343H01029, listed: 2006-04-03, sector: defence,
+     also: [Solar Industries India, Solar Industries], unclear_brands: [Nagastra]}
+
+# Makers that are not listed on NSE, and who owns them. "share" is the part of the
+# maker's profit that belongs to the owner.
+related:
+  - {id: toyota-kirloskar, name: Toyota Kirloskar Motor Private Limited, sector: autos,
+     also: [Toyota Kirloskar Motor, Toyota Kirloskar, TKM], brands: [Fortuner, Innova, Innova Crysta, Innova Hycross, Urban Cruiser Hyryder, Toyota Hilux],
+     owners: [{id: toyota-motor, share: 0.89}],
+     source: "https://www.toyotabharat.com/news/2026/tkm-records-388801-units-sales-in-cy-2025.html (paper, reference 48)"}
+  - {id: toyota-motor, name: Toyota Motor Corporation, exchange: TSE, symbol: "7203", isin: JP3633400001, listed: 1949-05-16, sector: autos,
+     also: [Toyota Motor Corporation, Toyota Motor Corp]}

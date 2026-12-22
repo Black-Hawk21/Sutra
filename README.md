@@ -4,7 +4,7 @@ SUTRA reads news, filings and social text about Indian listed companies. It look
 
 The full design is in [docs/SUTRA_design_paper_v0.2.pdf](docs/SUTRA_design_paper_v0.2.pdf). Section numbers in the code refer to it.
 
-**Status: phase 1 of 11 is done.** There is no data, no live model and no signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
+**Status: phases 1 and 2 of 11 are built.** Text and NSE files can be read, cleaned and checked. There is no live model and no signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
 
 ## Start
 
@@ -20,6 +20,37 @@ python -m sutra demo
 
 The demo scores an invented company, writes the prediction to the ledger, reads it back, then changes a number behind the ledger's back and shows that the change is caught.
 
+To see the daily job on invented data, run the command in [examples/README.md](examples/README.md).
+
+## Putting your own data in
+
+There are two doors: one for text of any kind, one for NSE's files.
+
+**1. Say why you may use each source.** Open `sutra/config/intake.yaml` and fill in the `licence` line of `json`, `scrapes` and `nse`. A feed without a note stays off. Typed text is on already.
+
+**2. Drop files into an inbox.** Each sub-folder is a feed:
+
+```
+inbox/json/      any JSON or CSV: the text, headline, address and time are found by themselves
+inbox/scrapes/   JSON with "url", "published" and "html" (or plain .html files)
+inbox/typed/     .txt files, which may start with lines such as "url: ..." and "published: ..."
+nse/             daily price file, corporate actions, securities list, index lists (.csv or .zip)
+```
+
+Git ignores `inbox/` and `nse/` in this folder, so licensed files are not published by accident. If you use other folders, keep them outside the repository.
+
+**3. Run the daily job.** Files already read are skipped, so it can run as often as you like:
+
+```
+python -m sutra daily --inbox inbox --nse nse
+```
+
+It prints what came in, which companies the texts are about, and any quality alert. To add one text: `python -m sutra add "some text" --url https://... --published "2026-12-23 09:30"`. To load old data, add `--backfill`. Your own scripts can call `TextIntake(db, load_intake()).add(...)`.
+
+**Give the web address whenever you have it.** The code treats all text alike, but how much a text can prove depends on who published it, and that is looked up from the address. Text without a known address is read, but never counts as evidence. A saved web page is not believed when it names its own publisher.
+
+The first 50 companies, with their brands and other names, are in `sutra/config/companies.yaml`. Edit the file freely.
+
 ## What works now
 
 | Part | Where | What it does |
@@ -31,6 +62,10 @@ The demo scores an invented company, writes the prediction to the ledger, reads 
 | Model client | `sutra/llm/` | Checks replies, retries once, stores every call, replays without a network, stops at a daily token limit |
 | Prompts | `sutra/prompts/` | All eleven, each locked to a version number |
 | Message format | `sutra/schemas/` | The handoff message of Appendix E |
+| Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables and typed text |
+| NSE reader | `sutra/connectors/nse.py` | Prices, corporate actions, securities and index lists |
+| Cleaning | `sutra/clean/` | Tidy text, lakh and crore, copies of one story, company names, adjusted prices |
+| Quality checks | `sutra/validate/quality.py` | Silent feeds, odd counts, unexplained price moves, refused items |
 
 ## Keeping the ledger honest
 

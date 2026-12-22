@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intake",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["feeds", "publishers", "agencies", "copies", "quality"],
+  "properties": {
+    "feeds": {
+      "type": "object",
+      "required": ["nse"],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["licence", "max_gap_hours", "backfill_lag_hours"],
+        "properties": {
+          "licence": {"type": "string"},
+          "max_gap_hours": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "backfill_lag_hours": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "publishers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["official", "measured", "news", "social"],
+      "properties": {
+        "official": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "measured": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "news": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "social": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "agencies": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string", "minLength": 1}}
+    },
+    "copies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["similarity", "window_days", "agency_window_hours", "agency_words"],
+      "properties": {
+        "similarity": {"type": "number", "minimum": 0.5, "maximum": 1},
+        "window_days": {"type": "number", "exclusiveMinimum": 0},
+        "agency_window_hours": {"type": "number", "exclusiveMinimum": 0},
+        "agency_words": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_count", "price_move"],
+      "properties": {
+        "document_count": {
+          "type": "array",
+          "items": {"type": "number", "minimum": 0},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "price_move": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}
