@@ -1,0 +1,4 @@
+Event: {event_summary}     Company: {company}     Product: {product}
+Write 12 search queries that would find someone already making this
+connection in public, before today. Include brand nicknames, jokes, Hindi
+and one other relevant Indian language, trader slang, and plain news style.

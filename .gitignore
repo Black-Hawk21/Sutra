@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# Data and secrets stay out of git. anchors.jsonl belongs in it.
+*.duckdb
+*.duckdb.wal
+data/
+.env

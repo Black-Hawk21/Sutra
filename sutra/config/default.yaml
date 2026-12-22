@@ -1,0 +1,20 @@
+universe:   {index: NIFTY500, point_in_time: true, min_adv_inr_crore: 5}
+clock:      {cutoff_ist: "15:45", tradable_next_open: true}
+sources:    {official: 2.5, measured: 3.0, news: 1.2, social: 0.3, contradicting: -2.5}
+base_rate:  {extracted: 0.30, imagined: 0.05}
+hop:        {max_economic_hops: 3, probability_cap: 0.97, min_support: 0.30}
+proposer:   {samples: 9, model_families: 2, temperature: 0.8, max_paths: 100}
+event:      {min_relevance: 0.5, min_abs_surprise: 0.05, dedup_cosine: 0.92}
+materiality: {draws: 200000, tax: 0.25, discount_rate: 0.12}
+awareness:  {lambda: 0.7, reject_above: 0.8}
+router:     {round_trip_cost: 0.0040, hurdle_multiple: 2.0, min_sign_agreement: 0.8}
+decay:      {half_life_days: {fundamental: 15, attention: 3, text: 3}}
+beliefs:    {drift_per_day: 0.01, rubric_noise: 1.0, max_age_days: 120}
+base_rates: {shrink_k: 100, min_years: 5, horizons: [1, 5, 20]}
+sources_learned: {prior_hits: 5, prior_n: 10, skill_shrink_k: 50, min_calls: 30}
+crowd:      {history_days: 60, max_coordination: 0.5, high_attention_z: 3.0, high_split: 0.7}
+sampling:   {posts_per_company_day: 200, min_voices: 10}
+fusion:     {same_event_corr: 0.5, distinct_event_corr: 0.2}
+event_study: {estimation_days: 200, gap_days: 10, horizons: [1, 5, 20], donors: 20}
+budget:     {max_risk_share: 0.05, max_weight_per_signal: 0.01, max_llm_tokens_per_day: 5000000}
+gates:      {attention_class_passed: false, social_direction_passed: false, live_trading: false}

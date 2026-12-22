@@ -1,0 +1,13 @@
+Event: {event_summary}
+Things already changed: {frontier_nodes}
+Viewpoint for this attempt: {viewpoint_text}
+
+List up to 12 things that change NEXT because of this, one step away.
+Include losers as well as winners. Prefer specific groups, products,
+inputs and rules to broad sectors. Do not mention share prices.
+
+For each: src, rel (from {relation_list}), dst, sign (+1 or -1),
+mechanism (one sentence), who_decides (the person or body whose choice
+makes this happen), observable (a dataset or document that would confirm
+it), delay (days, months or years), and kind ("common knowledge" or
+"guess"). Say "guess" freely. Unusual but concrete ideas are welcome.

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SignalHandoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "prediction_id", "decided_at", "tradable_from",
+               "channel", "event", "security", "signal_class", "reasons",
+               "mean_bps", "sd_bps", "horizon_days", "half_life_days",
+               "components", "falsifiers", "model_version"],
+  "properties": {
+    "schema_version": {"const": "1.1"},
+    "prediction_id": {"type": "string"},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "tradable_from": {"type": "string", "format": "date-time"},
+    "channel": {"enum": ["CHAIN", "TEXT"]},
+    "event": {
+      "type": "object",
+      "required": ["event_id", "class", "stage", "surprise"],
+      "properties": {
+        "event_id": {"type": "string"},
+        "class": {"type": "string"},
+        "stage": {"type": "string"},
+        "surprise": {"type": "number", "minimum": -1, "maximum": 1}
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["isin", "symbol", "exchange", "shortable"],
+      "properties": {
+        "isin": {"type": "string"},
+        "symbol": {"type": "string"},
+        "exchange": {"type": "string"},
+        "shortable": {"type": "boolean"}
+      }
+    },
+    "signal_class": {"enum": ["FUNDAMENTAL", "ATTENTION", "RISK_ALERT",
+                              "FEATURE_ONLY", "WATCH", "REJECT"]},
+    "reasons": {"type": "array", "items": {"enum": [
+      "UNTRADABLE", "NO_EVIDENCE", "IMMATERIAL", "ALREADY_PUBLIC",
+      "DIRECTION_UNCLEAR", "BELOW_COST", "NOT_NEW", "MANIPULATION_RISK"]}},
+    "mean_bps": {"type": "number"},
+    "sd_bps": {"type": "number", "exclusiveMinimum": 0},
+    "horizon_days": {"type": "integer", "minimum": 1},
+    "half_life_days": {"type": "number", "exclusiveMinimum": 0},
+    "components": {"type": "object"},
+    "chain": {"type": "array"},
+    "falsifiers": {"type": "array", "items": {"type": "string"},
+                   "minItems": 1},
+    "model_version": {"type": "string"}
+  },
+  "if": {"properties": {"channel": {"const": "CHAIN"}}},
+  "then": {
+    "required": ["chain"],
+    "properties": {
+      "components": {
+        "required": ["chain_probability", "value_bps", "earnings_pct",
+                     "priced_share"],
+        "properties": {
+          "chain_probability": {"type": "number", "minimum": 0, "maximum": 1},
+          "value_bps": {"type": "array", "items": {"type": "number"},
+                        "minItems": 3, "maxItems": 3},
+          "earnings_pct": {"type": "array", "items": {"type": "number"},
+                           "minItems": 3, "maxItems": 3},
+          "priced_share": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      },
+      "chain": {
+        "minItems": 1, "maxItems": 4,
+        "items": {
+          "type": "object",
+          "required": ["src", "rel", "dst", "sign", "probability", "evidence"],
+          "properties": {
+            "src": {"type": "string"}, "rel": {"type": "string"},
+            "dst": {"type": "string"}, "sign": {"enum": [-1, 0, 1]},
+            "probability": {"type": "number", "minimum": 0, "maximum": 0.97},
+            "evidence": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "components": {
+        "required": ["revisions", "base_rate_bps", "priced_share",
+                     "new_origins", "attention_z", "voices", "disagreement",
+                     "coordination"],
+        "properties": {
+          "revisions": {"type": "array", "items": {
+            "type": "object",
+            "required": ["aspect", "expected", "now", "evidence"],
+            "properties": {
+              "aspect": {"type": "string"},
+              "expected": {"type": "number"}, "now": {"type": "number"},
+              "evidence": {"type": "array", "items": {"type": "string"}}
+            }}},
+          "base_rate_bps": {"type": "number"},
+          "priced_share": {"type": "number", "minimum": 0, "maximum": 1},
+          "new_origins": {"type": "integer", "minimum": 0},
+          "attention_z": {"type": "number"},
+          "voices": {"type": "number", "minimum": 0},
+          "disagreement": {"type": "number", "minimum": 0, "maximum": 1},
+          "coordination": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "prediction_id": "pred-synthetic-0002",
+  "decided_at": "2027-02-01T15:45:00+05:30",
+  "tradable_from": "2027-02-02T09:15:00+05:30",
+  "channel": "TEXT",
+  "event": {
+    "event_id": "evt-synthetic-0002",
+    "class": "corporate.results",
+    "stage": "published",
+    "surprise": 1
+  },
+  "security": {
+    "isin": "INE000Y00000",
+    "symbol": "SYNTH2",
+    "exchange": "NSE",
+    "shortable": true
+  },
+  "signal_class": "FUNDAMENTAL",
+  "reasons": [],
+  "mean_bps": -118.6,
+  "sd_bps": 402.0,
+  "horizon_days": 5,
+  "half_life_days": 3,
+  "components": {
+    "revisions": [
+      {"aspect": "sales growth, %", "expected": 18.0, "now": 15.18,
+       "evidence": ["filing-1"]},
+      {"aspect": "margin, %", "expected": 11.0, "now": 11.19,
+       "evidence": ["filing-1"]},
+      {"aspect": "order growth, %", "expected": 10.0, "now": 12.0,
+       "evidence": ["news-7"]}
+    ],
+    "base_rate_bps": 22.0,
+    "priced_share": 0.17,
+    "new_origins": 2,
+    "attention_z": 1.2,
+    "voices": 38,
+    "disagreement": 0.4,
+    "coordination": 0.05
+  },
+  "falsifiers": [
+    "Management explains the sales shortfall as a delayed shipment"
+  ],
+  "model_version": "sutra-0.2.0"
+}

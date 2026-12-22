@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sutra"
+description = "Reads news and social text, and looks for multi-hop links to listed stocks. Research only."
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "duckdb>=1.1",
+  "pyyaml>=6",
+  "jsonschema>=4.20",
+  "pytz>=2024.1",
+  "tzdata>=2024.1; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sutra = "sutra.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "sutra.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["sutra*"]
+
+[tool.setuptools.package-data]
+sutra = ["config/*.yaml", "schemas/*.json", "db/*.sql", "db/queries/*.sql", "prompts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests", "tests/paper"]

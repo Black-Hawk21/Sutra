@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["universe", "clock", "sources", "base_rate", "hop", "proposer", "event", "materiality", "awareness", "router", "decay", "beliefs", "base_rates", "sources_learned", "crowd", "sampling", "fusion", "event_study", "budget", "gates"],
+  "properties": {
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "point_in_time", "min_adv_inr_crore"],
+      "properties": {
+        "index": {"type": "string"},
+        "point_in_time": {"const": true},
+        "min_adv_inr_crore": {"type": "number", "minimum": 0}
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cutoff_ist", "tradable_next_open"],
+      "properties": {
+        "cutoff_ist": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+        "tradable_next_open": {"const": true}
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["official", "measured", "news", "social", "contradicting"],
+      "properties": {
+        "official": {"type": "number", "minimum": 0},
+        "measured": {"type": "number", "minimum": 0},
+        "news": {"type": "number", "minimum": 0},
+        "social": {"type": "number", "minimum": 0},
+        "contradicting": {"type": "number", "maximum": 0}
+      }
+    },
+    "base_rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extracted", "imagined"],
+      "properties": {
+        "extracted": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "imagined": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}
+      }
+    },
+    "hop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_economic_hops", "probability_cap", "min_support"],
+      "properties": {
+        "max_economic_hops": {"type": "integer", "minimum": 1, "maximum": 4},
+        "probability_cap": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "min_support": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "proposer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples", "model_families", "temperature", "max_paths"],
+      "properties": {
+        "samples": {"type": "integer", "minimum": 1},
+        "model_families": {"type": "integer", "minimum": 1},
+        "temperature": {"type": "number", "minimum": 0},
+        "max_paths": {"type": "integer", "minimum": 1}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_relevance", "min_abs_surprise", "dedup_cosine"],
+      "properties": {
+        "min_relevance": {"type": "number", "minimum": 0, "maximum": 1},
+        "min_abs_surprise": {"type": "number", "minimum": 0, "maximum": 1},
+        "dedup_cosine": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "materiality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["draws", "tax", "discount_rate"],
+      "properties": {
+        "draws": {"type": "integer", "minimum": 1000},
+        "tax": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "discount_rate": {"type": "number", "minimum": 0}
+      }
+    },
+    "awareness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lambda", "reject_above"],
+      "properties": {
+        "lambda": {"type": "number", "exclusiveMinimum": 0},
+        "reject_above": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "router": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round_trip_cost", "hurdle_multiple", "min_sign_agreement"],
+      "properties": {
+        "round_trip_cost": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.2},
+        "hurdle_multiple": {"type": "number", "minimum": 1},
+        "min_sign_agreement": {"type": "number", "minimum": 0.5, "maximum": 1}
+      }
+    },
+    "decay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["half_life_days"],
+      "properties": {
+        "half_life_days": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fundamental", "attention", "text"],
+          "properties": {
+            "fundamental": {"type": "number", "exclusiveMinimum": 0},
+            "attention": {"type": "number", "exclusiveMinimum": 0},
+            "text": {"type": "number", "exclusiveMinimum": 0}
+          }
+        }
+      }
+    },
+    "beliefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drift_per_day", "rubric_noise", "max_age_days"],
+      "properties": {
+        "drift_per_day": {"type": "number", "minimum": 0},
+        "rubric_noise": {"type": "number", "exclusiveMinimum": 0},
+        "max_age_days": {"type": "integer", "minimum": 1}
+      }
+    },
+    "base_rates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shrink_k", "min_years", "horizons"],
+      "properties": {
+        "shrink_k": {"type": "number", "minimum": 0},
+        "min_years": {"type": "integer", "minimum": 1},
+        "horizons": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 1}
+      }
+    },
+    "sources_learned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prior_hits", "prior_n", "skill_shrink_k", "min_calls"],
+      "properties": {
+        "prior_hits": {"type": "number", "minimum": 0},
+        "prior_n": {"type": "number", "exclusiveMinimum": 0},
+        "skill_shrink_k": {"type": "number", "minimum": 0},
+        "min_calls": {"type": "integer", "minimum": 1}
+      }
+    },
+    "crowd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["history_days", "max_coordination", "high_attention_z", "high_split"],
+      "properties": {
+        "history_days": {"type": "integer", "minimum": 1},
+        "max_coordination": {"type": "number", "minimum": 0, "maximum": 1},
+        "high_attention_z": {"type": "number", "exclusiveMinimum": 0},
+        "high_split": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["posts_per_company_day", "min_voices"],
+      "properties": {
+        "posts_per_company_day": {"type": "integer", "minimum": 1},
+        "min_voices": {"type": "integer", "minimum": 1}
+      }
+    },
+    "fusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["same_event_corr", "distinct_event_corr"],
+      "properties": {
+        "same_event_corr": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "distinct_event_corr": {"type": "number", "minimum": 0, "exclusiveMaximum": 1}
+      }
+    },
+    "event_study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimation_days", "gap_days", "horizons", "donors"],
+      "properties": {
+        "estimation_days": {"type": "integer", "minimum": 1},
+        "gap_days": {"type": "integer", "minimum": 1},
+        "horizons": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 1},
+        "donors": {"type": "integer", "minimum": 1}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_risk_share", "max_weight_per_signal", "max_llm_tokens_per_day"],
+      "properties": {
+        "max_risk_share": {"type": "number", "minimum": 0, "maximum": 0.05},
+        "max_weight_per_signal": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_llm_tokens_per_day": {"type": "integer", "minimum": 1}
+      },
+      "$comment": "Table 25 caps the risk share at 5%."
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attention_class_passed", "social_direction_passed", "live_trading"],
+      "properties": {
+        "attention_class_passed": {"type": "boolean"},
+        "social_direction_passed": {"type": "boolean"},
+        "live_trading": {"const": false}
+      },
+      "$comment": "live_trading stays false until gate 4 (Section 20.9). Nothing in this repository can place an order."
+    }
+  }
+}
