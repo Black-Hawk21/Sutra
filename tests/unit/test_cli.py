@@ -19,7 +19,7 @@ def here(tmp_path, monkeypatch):
 def test_demo_catches_the_change(here):
     done = sutra("demo", cwd=here)
     assert done.returncode == 0, done.stderr
-    assert "FUNDAMENTAL  mean 459.6 bp, sd 414.0 bp" in done.stdout
+    assert "read back" in done.stdout and "verified   1 row" in done.stdout
     assert "tampered   caught" in done.stdout
 
 

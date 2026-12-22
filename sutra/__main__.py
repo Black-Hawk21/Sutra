@@ -4,7 +4,7 @@ import os
 import sys
 from datetime import datetime
 
-from . import demo
+from . import demo, try_model
 from .clean.companies import DEFAULT as COMPANIES
 from .config import INTAKE, load_config, load_intake
 from .connectors.items import parse_time
@@ -25,6 +25,8 @@ def main():
     parser = argparse.ArgumentParser(prog="sutra", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="score, store and check one invented prediction, in memory")
+    trial = commands.add_parser("try-model", help="check your AI key with three invented sentences")
+    trial.add_argument("job", nargs="?", default="reader", help="reader or checker")
     parts = {}
     for name, text in (("init-db", "create or update the tables"),
                        ("daily", "read new files, clean them and run the quality checks"),
@@ -55,6 +57,8 @@ def main():
 
     if args.command == "demo":
         return demo.main()
+    if args.command == "try-model":
+        sys.exit(0 if try_model.main(args.job) else 1)
     db = Database(args.db)
     if args.command == "init-db":
         db.create_schema()

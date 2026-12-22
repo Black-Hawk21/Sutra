@@ -9,6 +9,7 @@ from ..schemas import validate
 
 DEFAULT = Path(__file__).with_name("default.yaml")
 INTAKE = Path(__file__).with_name("intake.yaml")
+MODELS = Path(__file__).with_name("models.yaml")
 
 
 class Config(dict):

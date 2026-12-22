@@ -1,0 +1,67 @@
+# FROZEN COPY for the tests. The real file is in sutra/config and is yours to edit.
+# How data gets in. Checked against schemas/intake.schema.json.
+
+# A feed is a WAY IN: a news API, your scraper, your own typing. The name is
+# also the folder name inside your inbox. Each needs one line on why you may use
+# the data. A feed with an empty licence is switched off (rule EXT-3).
+# max_gap_hours: raise an alert after twice this long without anything new.
+# backfill_lag_hours: for old data, how long after publication we could have had it.
+feeds:
+  typed:    {licence: "Typed or pasted in by the operator.", max_gap_hours: null, backfill_lag_hours: 24}
+  json:     {licence: "", max_gap_hours: 24, backfill_lag_hours: 24}
+  scrapes:  {licence: "", max_gap_hours: 24, backfill_lag_hours: 24}
+  nse:      {licence: "", max_gap_hours: 72, backfill_lag_hours: 20}
+
+# A tier says how much a publisher can prove (Section 5.1). It is looked up from
+# the web address, longest match first, so all text can go through one door.
+# A publisher that is not listed gets "social": it can be read, but it can never
+# prove anything until you list it here.
+publishers:
+  official: [gov.in, nic.in, rbi.org.in, prsindia.org, nseindia.com, bseindia.com]
+  measured: [vahan.parivahan.gov.in, myneta.info]
+  news:
+    - ptinews.com
+    - aninews.in
+    - reuters.com
+    - bloomberg.com
+    - economictimes.indiatimes.com
+    - timesofindia.indiatimes.com
+    - livemint.com
+    - business-standard.com
+    - moneycontrol.com
+    - thehindu.com
+    - thehindubusinessline.com
+    - financialexpress.com
+    - indianexpress.com
+    - hindustantimes.com
+    - ndtv.com
+    - ndtvprofit.com
+    - cnbctv18.com
+    - deccanherald.com
+    - telegraphindia.com
+    - dnaindia.com
+    - tarunbharat.net
+    - autocarpro.in
+    - cartoq.com
+  social: [x.com, twitter.com, reddit.com, youtube.com, t.me, facebook.com, instagram.com]
+
+# News agencies. Copies of an agency story count as one source (rule CLN-3).
+agencies:
+  pti: [PTI, Press Trust of India]
+  ani: [ANI, Asian News International]
+  ians: [IANS]
+  uni: [UNI, United News of India]
+  reuters: [Reuters]
+  bloomberg: [Bloomberg]
+  afp: [AFP, Agence France-Presse]
+  ap: [AP, Associated Press]
+
+copies:
+  similarity: 0.8          # shared five-word pieces, for a full or a shortened copy
+  window_days: 30
+  agency_window_hours: 72  # two texts that credit the same agency
+  agency_words: 0.5        # and share this much of their wording
+
+quality:
+  document_count: [0.5, 2.0]     # today's count against the 30-day median
+  price_move: 0.20               # without a corporate action

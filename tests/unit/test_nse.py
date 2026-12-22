@@ -5,7 +5,7 @@ import zipfile
 from datetime import date, timedelta
 
 import pytest
-from conftest import ist
+from conftest import COMPANIES, INTAKE, ist
 
 from sutra.clean.companies import load_companies
 from sutra.clean.market import history, members
@@ -40,7 +40,7 @@ def actions(folder, *rows, name="CF-CA-equities.csv"):
 
 @pytest.fixture
 def nse(db, intake):
-    load_companies(db, now=lambda: ist(2026, 1, 1))
+    load_companies(db, COMPANIES, now=lambda: ist(2026, 1, 1))
     return NseIntake(db, intake, now=lambda: EVENING)
 
 
@@ -52,7 +52,7 @@ def closes(db, company, as_of=EVENING):
 def test_EXT_3_nse_is_off_until_the_licence_is_noted(db, tmp_path):
     bhavcopy(tmp_path, "2026-12-22", (SRF, "SRF", 100))
     with pytest.raises(FeedOff, match="nse"):
-        NseIntake(db, load_intake()).add_folder(tmp_path)
+        NseIntake(db, load_intake(INTAKE)).add_folder(tmp_path)
 
 
 def test_three_layouts_give_the_same_prices(nse, db, tmp_path):
@@ -156,7 +156,7 @@ def test_ARC_1_prices_are_seen_only_once_known(nse, db, tmp_path):
 
 def test_old_prices_are_not_known_at_that_days_cutoff(db, intake, tmp_path):
     """The run freezes at 15:45. The day's close is published in the evening."""
-    load_companies(db, now=lambda: ist(2026, 1, 1))
+    load_companies(db, COMPANIES, now=lambda: ist(2026, 1, 1))
     NseIntake(db, intake, now=lambda: EVENING).add_file(
         bhavcopy(tmp_path, "2026-12-01", (SRF, "SRF", 100)), backfill=True)
     assert closes(db, "company:srf", ist(2026, 12, 1, 15, 45)) == []
@@ -172,7 +172,7 @@ def test_a_corrected_price_keeps_the_first_one(nse, db, intake, tmp_path):
 
 
 def test_a_correction_found_in_old_data_is_dated_when_found(db, intake, tmp_path):
-    load_companies(db, now=lambda: ist(2026, 1, 1))
+    load_companies(db, COMPANIES, now=lambda: ist(2026, 1, 1))
     nse = NseIntake(db, intake, now=lambda: EVENING)
     nse.add_file(bhavcopy(tmp_path, "2026-12-01", (SRF, "SRF", 100)), backfill=True)
     nse.add_file(bhavcopy(tmp_path, "2026-12-01", (SRF, "SRF", 101)), backfill=True)
@@ -191,7 +191,7 @@ def test_an_action_announced_later_does_not_change_an_earlier_view(nse, db, inta
 
 def test_index_members_are_those_of_the_day(db, intake, tmp_path):
     """A company that left the index later is still there for older dates."""
-    load_companies(db, now=lambda: ist(2026, 1, 1))
+    load_companies(db, COMPANIES, now=lambda: ist(2026, 1, 1))
     head = "Company Name,Industry,Symbol,Series,ISIN Code\n"
     for day, rows in (("20260930", [SRF, MARUTI]), ("20261221", [MARUTI])):
         path = tmp_path / f"ind_nifty500list_{day}.csv"

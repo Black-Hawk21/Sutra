@@ -51,6 +51,26 @@ It prints what came in, which companies the texts are about, and any quality ale
 
 The first 50 companies, with their brands and other names, are in `sutra/config/companies.yaml`. Edit the file freely.
 
+## Connecting Gemini
+
+Get a free key at https://aistudio.google.com/apikey. Make a file named `.env` in this folder, next to `README.md`, with one line:
+
+```
+GEMINI_API_KEY=your-key
+```
+
+Git ignores that file. Never put a key anywhere else in this folder: the repository is public. Then test it:
+
+```
+python -m sutra try-model
+```
+
+It sends three invented sentences that differ only in meaning (won, lost, may bid) and shows whether the model tells them apart. `python -m sutra try-model checker` tests the second model.
+
+**On a free key, Google uses what you send to improve its products, and people may read it.** Do not send licensed or private text. Nothing sends your articles anywhere yet; that starts in phase 3.
+
+Which model does which job is set in `sutra/config/models.yaml`. To use another company later, add one class to `sutra/llm/providers.py` with two functions: one builds its request, one reads its reply.
+
 ## What works now
 
 | Part | Where | What it does |
@@ -59,7 +79,7 @@ The first 50 companies, with their brands and other names, are in `sutra/config/
 | Settings | `sutra/config/` | The paper's defaults. A typo, an impossible value or `live_trading: true` is refused |
 | Database | `sutra/db/` | The paper's tables on DuckDB (laptop) or PostgreSQL (server) |
 | Ledger | `sutra/validate/ledger.py` | Insert-only predictions, each holding the hash of the one before |
-| Model client | `sutra/llm/` | Checks replies, retries once, stores every call, replays without a network, stops at a daily token limit |
+| Model client | `sutra/llm/` | Checks replies, retries once, stores every call, replays without a network, stops at a daily token limit. Speaks to Gemini |
 | Prompts | `sutra/prompts/` | All eleven, each locked to a version number |
 | Message format | `sutra/schemas/` | The handoff message of Appendix E |
 | Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables and typed text |

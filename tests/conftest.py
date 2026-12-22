@@ -16,7 +16,13 @@ from sutra.db import Database
 # the untouched test files check the corrected code.
 sys.modules["sutra_core"], sys.modules["text_core"] = sutra_core, text_core
 
-ORIGINAL = Path(__file__).parent / "paper" / "original"
+HERE = Path(__file__).parent
+ORIGINAL = HERE / "paper" / "original"
+# Tests use these copies. The files in sutra/config belong to the owner, and no
+# edit there may break a test.
+CONFIG = ORIGINAL / "default.yaml"
+INTAKE = HERE / "fixtures" / "settings" / "intake.yaml"
+COMPANIES = HERE / "fixtures" / "settings" / "companies.yaml"
 POSTGRES = os.environ.get("SUTRA_TEST_POSTGRES")     # for example postgresql://localhost/test
 
 
@@ -37,7 +43,7 @@ def paper():
 
 @pytest.fixture
 def config():
-    return load_config()
+    return load_config(CONFIG)
 
 
 @pytest.fixture(params=["duckdb", "postgres"])
@@ -66,7 +72,7 @@ def db(empty_db):
 
 @pytest.fixture
 def intake():
-    """The real settings, with every feed switched on for the tests."""
-    settings = load_intake()
+    """The settings as first shipped, with every feed switched on."""
+    settings = load_intake(INTAKE)
     feeds = {name: {**feed, "licence": "test"} for name, feed in settings["feeds"].items()}
     return Config({**settings, "feeds": feeds})

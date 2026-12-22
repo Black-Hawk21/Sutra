@@ -38,12 +38,14 @@ These belong to later phases. Settle each one when its phase starts.
 
 | Phase | Question |
 |---|---|
+| 3 | On a free key Google may use and read what is sent. The licence notes of the feeds speak of private use. Before phase 3 sends any article, each feed needs its own yes or no for being sent to an outside model. |
 | 3 | Text in other languages waits for a translator. Prompts exist for reading, not for translating. |
 | 3 | Rewritten copies that credit nobody still count as independent. The paper finds them with embeddings, and no embedding model has been chosen. Until then, two such news texts could pass the evidence rule. |
 | 3 | The message example uses the class `corporate.results` and the stage `published`. Neither is in the lists of Section 7. Section 8.5 also needs guidance, capital returns, analyst actions and leadership changes. |
 | 4 | A new source starts at reliability 0.5, which means infinite noise. So every news source is ignored until it has a record. Trusted agencies may need a starting record. |
 | 5 | `edge.strength` has no date. Changing it in place would leak like issue 9. Write a new edge instead. |
 | 5 | The message example uses the relation `SOLD_BY`, which is not in Table 14. |
+| 6 | The paper wants two model families to judge evidence apart. Both jobs are Gemini for now. Agreement between them must not count as independent until one is changed. |
 | 6 | In `combine_chains`, a new chain that shares edges with two separate chains lowers the total, for example from 0.70 to 0.50. More support should not reduce confidence. |
 | 6, 8, 9 | These limits are in the text but not in the settings: 5 chains per company, 30 days of silence after a manipulation flag, 1.5% risk per thread, 5% of daily traded value, and a holding period of 2 half-lives. |
 | 7 | The check for lakh and crore mistakes compares a number with the company's size. That needs company accounts, which are not loaded yet. |

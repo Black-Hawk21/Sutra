@@ -25,6 +25,9 @@ FORBIDDEN = {"probability", "direction", "position_size", "weight", "alpha",
              "expected_return", "mean_bps", "sd_bps", "price_target", "signal_class"}
 
 
+STOPPED = "stopped: "
+
+
 class ReplayMiss(Exception):
     """Replay mode was asked for a reply that was never stored."""
 
@@ -43,6 +46,7 @@ class Completion:
     tokens_in: int
     tokens_out: int
     cost_usd: float | None = None
+    stopped: str | None = None         # why the model gave no full answer
 
 
 class Provider(Protocol):
@@ -50,7 +54,7 @@ class Provider(Protocol):
     the request and `data` in the user part. Give it no tools (Section 22.4)."""
     model: str
 
-    def complete(self, instructions: str, data: str, *, temperature: float,
+    def complete(self, instructions: str, data: str, *, schema: dict, temperature: float,
                  max_tokens: int) -> Completion: ...
 
 
@@ -83,20 +87,22 @@ class Client:
         key = hashlib.sha256(text.encode("utf-8")).hexdigest()
         error = None
         for attempt in (1, 2):
-            reply = self._stored(key, attempt)
-            if reply is None:
+            row = self._stored(key, attempt)
+            if row is None:
                 if self.mode == "replay":
                     raise ReplayMiss(f"{prompt} v{r.version}, model {provider.model}, "
                                      f"sample {sample}, attempt {attempt}")
                 data = r.data or "Answer now."
                 if error:
                     data += f"\n\nYour last reply was rejected: {error[:500]}\nReply again."
-                reply = self._call(provider, instructions, data, temperature, max_tokens,
+                row = self._call(provider, instructions, data, temperature, max_tokens,
                                    dict(call_key=key, attempt=attempt, prompt_name=prompt,
                                         prompt_version=r.version, model=provider.model,
                                         sample=sample, doc_ids=json.dumps(r.doc_ids),
                                         request=text), schema)
-            value, error = _parse(reply, schema)
+            if (row["error"] or "").startswith(STOPPED):    # asking again will not help
+                raise InvalidReply(f"{prompt}, model {provider.model}: {row['error']}")
+            value, error = _parse(row["reply"], schema)
             if error is None:
                 return value
         raise InvalidReply(f"{prompt}, model {provider.model}: {error}")
@@ -125,25 +131,26 @@ class Client:
                     self.db.insert("llm_call", **row)
 
     def _stored(self, key, attempt):
-        rows = self.db.query("SELECT reply FROM llm_call WHERE call_key = :key "
+        rows = self.db.query("SELECT reply, error FROM llm_call WHERE call_key = :key "
                              "AND attempt = :attempt", key=key, attempt=attempt)
-        return rows[0]["reply"] if rows else None
+        return rows[0] if rows else None
 
     def _call(self, provider, instructions, data, temperature, max_tokens, row, schema):
         # Three characters per token is on the safe side for English.
-        worst = (len(instructions) + len(data)) // 3 + max_tokens
+        worst = ((len(instructions) + len(data)) // 3 + max_tokens
+                 + getattr(provider, "thinking_room", 0))
         used = self.tokens_today()
         if used + worst > self.daily_limit:
             raise BudgetExceeded(f"{used} tokens used today, this call may need {worst}, "
                                  f"the limit is {self.daily_limit}")
         start = time.perf_counter()
-        done = provider.complete(instructions, data, temperature=temperature,
+        done = provider.complete(instructions, data, schema=schema, temperature=temperature,
                                  max_tokens=max_tokens)
-        self.db.insert("llm_call", **row, reply=done.text,
-                       error=_parse(done.text, schema)[1], tokens_in=done.tokens_in,
+        error = STOPPED + done.stopped if done.stopped else _parse(done.text, schema)[1]
+        self.db.insert("llm_call", **row, reply=done.text, error=error, tokens_in=done.tokens_in,
                        tokens_out=done.tokens_out, cost_usd=done.cost_usd,
                        seconds=time.perf_counter() - start, called_at=self.now())
-        return done.text
+        return {"reply": done.text, "error": error}
 
 
 def _parse(reply, schema):

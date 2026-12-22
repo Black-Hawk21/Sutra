@@ -1,6 +1,6 @@
 # Rules for a coding model
 
-You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 and 2 are built. The next is phase 3 in `docs/ROADMAP.md`.
+You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 and 2 are built, and Gemini is connected. The next is phase 3 in `docs/ROADMAP.md`.
 
 These rules come from Appendix F of the paper.
 
@@ -18,6 +18,7 @@ These rules come from Appendix F of the paper.
 In this repository:
 
 - Run `pytest` before and after a change. `SUTRA_TEST_POSTGRES` adds the PostgreSQL half.
+- Tests must not read `sutra/config/intake.yaml`, `companies.yaml`, `models.yaml` or `default.yaml`. The owner edits those. Use the frozen copies named in `tests/conftest.py`.
 - Never edit `tests/paper/`. It is the paper's code as printed.
 - Never edit a schema file that is already in `Database.create_schema`. Add a new one to its list.
 - After changing a prompt, raise its version and update its hash in `sutra/prompts/versions.yaml`, then run `python tests/fixtures/make_llm_replay.py`.

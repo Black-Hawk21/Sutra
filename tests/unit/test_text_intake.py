@@ -3,7 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from conftest import ist
+from conftest import COMPANIES, INTAKE, ist
 
 from sutra.config import load_intake
 from sutra.connectors.items import NoText, parse_time, read_text
@@ -128,7 +128,7 @@ def test_old_data_is_dated_by_publication_plus_a_lag(door, db):
 
 
 def test_EXT_3_a_feed_without_a_licence_note_is_off(db):
-    door = TextIntake(db, load_intake(), now=lambda: NOW)          # settings as shipped
+    door = TextIntake(db, load_intake(INTAKE), now=lambda: NOW)    # as first shipped
     assert door.add(STORY)["new"] == 1                             # typing is allowed
     for feed in ("json", "scrapes", "nobody-knows"):
         with pytest.raises(FeedOff, match=feed):
@@ -174,7 +174,7 @@ def test_a_page_cannot_say_that_it_is_official(door, db, intake):
 def test_TXT_8_a_removed_post_is_gone_but_counted(door, db, intake):
     from sutra.clean.companies import load_companies
     from sutra.clean.run import clean, documents, mentions
-    load_companies(db, now=lambda: NOW)
+    load_companies(db, COMPANIES, now=lambda: NOW)
     secret = "Maruti will surely double, says my very own grandmother at the club."
     door.add({"url": "https://x.com/a/1", "text": secret}, "json")
     version, _ = clean(db, intake, NOW)

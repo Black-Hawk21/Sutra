@@ -4,16 +4,22 @@ from pathlib import Path
 
 import pytest
 import yaml
+from conftest import CONFIG
 
-from sutra.config import DEFAULT, Config, load_config
+from sutra.clean.companies import read as read_companies
+from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core as core
 from sutra.schemas import validate
 
 PAPER = Path(__file__).parents[1] / "paper"
 
 
-def test_defaults_are_the_papers(config):
-    assert config == yaml.safe_load((PAPER / "original/default.yaml").read_text())
+def test_your_own_settings_are_valid():
+    """The only test that reads the files you edit. If it fails, the message says
+    which line to look at."""
+    load_config()
+    load_intake()
+    read_companies()
 
 
 def test_config_and_code_defaults_agree(config):
@@ -41,7 +47,7 @@ def test_a_bad_setting_is_refused(tmp_path, config, section, key, value):
 def test_config_hash_follows_content_not_layout(tmp_path, config):
     path = tmp_path / "config.yaml"
     path.write_text(yaml.safe_dump(dict(config), sort_keys=True))
-    assert DEFAULT.read_text() != path.read_text()
+    assert CONFIG.read_text() != path.read_text()
     assert load_config(path).sha256 == config.sha256
     changed = Config(copy.deepcopy(config))
     changed["router"]["round_trip_cost"] = .005

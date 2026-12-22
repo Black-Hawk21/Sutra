@@ -27,8 +27,10 @@ Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as
 
 - [ ] Event extraction, stages, threads and surprise (EVT-1 to EVT-6)
 - [ ] G5 and G7 pass; a person agrees with the stage on 90% of 100 events
+- [x] Gemini is connected, with its format checked against Google's own library
+- [ ] `python -m sutra try-model` works with your key
 
-Needed first: two model families with API keys; a translator and an embedding model; someone to label 100 events.
+Needed first: which feeds may be sent to an outside model; someone to label 100 events.
 
 ## Phase 4. Text I
 

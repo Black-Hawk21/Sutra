@@ -2,9 +2,9 @@ from datetime import timedelta
 
 import pytest
 import yaml
-from conftest import ist
+from conftest import COMPANIES, ist
 
-from sutra.clean.companies import DEFAULT, load_companies, read
+from sutra.clean.companies import load_companies, read
 from sutra.clean.entities import Names, listings
 
 NOW = ist(2026, 12, 23, 10, 0)
@@ -12,7 +12,7 @@ NOW = ist(2026, 12, 23, 10, 0)
 
 @pytest.fixture
 def names(db):
-    load_companies(db, now=lambda: NOW)
+    load_companies(db, COMPANIES, now=lambda: NOW)
     return Names(db, NOW)
 
 
@@ -21,7 +21,7 @@ def found(names, text):
 
 
 def test_there_are_fifty_companies_with_valid_codes():
-    book = read()[1]
+    book = read(COMPANIES)[1]
     assert len(book["companies"]) == 50 and all("nse" in c for c in book["companies"])
 
 
@@ -72,7 +72,7 @@ def test_ownership_multiplies_along_the_way_and_loops_end(db, names):
 
 @pytest.mark.parametrize("wait", [timedelta(hours=1), timedelta(days=1)])
 def test_an_edited_list_changes_the_future_and_not_the_past(db, names, tmp_path, wait):
-    book = yaml.safe_load(DEFAULT.read_text(encoding="utf-8"))
+    book = yaml.safe_load(COMPANIES.read_text(encoding="utf-8"))
     toyota = next(c for c in book["related"] if c["id"] == "toyota-kirloskar")
     toyota["owners"][0]["share"] = 0.8
     toyota["brands"].remove("Innova")
@@ -90,14 +90,14 @@ def test_an_edited_list_changes_the_future_and_not_the_past(db, names, tmp_path,
     assert view(NOW) == ({"innova"}, set(), [0.89])
     assert view(later) == (set(), {"taisor"}, [0.8])
     # Undoing the edit works too.
-    assert load_companies(db, now=lambda: later + timedelta(days=1))
+    assert load_companies(db, COMPANIES, now=lambda: later + timedelta(days=1))
     assert view(later + timedelta(days=1)) == ({"innova"}, set(), [0.89])
 
 
 @pytest.mark.parametrize("change", [{"isin": "INE585B01011"}, {"isin": "INE101A01026"},
                                     {"brand": ["typo in the key"]}])
 def test_a_mistake_in_the_list_is_refused(tmp_path, change):
-    book = yaml.safe_load(DEFAULT.read_text(encoding="utf-8"))
+    book = yaml.safe_load(COMPANIES.read_text(encoding="utf-8"))
     book["companies"][0].update(change)
     path = tmp_path / "companies.yaml"
     path.write_text(yaml.safe_dump(book, allow_unicode=True), encoding="utf-8")

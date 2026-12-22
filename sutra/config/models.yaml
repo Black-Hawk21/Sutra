@@ -1,0 +1,18 @@
+# Which AI model does which job. Your key is NOT written here: this file is
+# public on GitHub. Put the key in a file named .env next to README.md, as
+#   GEMINI_API_KEY=your-key
+# Git ignores .env. Get a free key at https://aistudio.google.com/apikey
+#
+# FREE KEYS: Google uses what you send on the free tier to improve its products,
+# and people may read it. Send nothing licensed, private or confidential.
+#
+# reader   reads texts, from phase 3
+# checker  second opinion, from phase 6. Two Gemini models are fine for testing,
+#          but they can share the same mistakes. Use another company's model
+#          before trusting their agreement.
+#
+# requests_per_minute: Google shows your own limits in AI Studio. Stay below them.
+# thinking: minimal, low, medium, high, or null for the model's own default.
+# thinking_room: extra output tokens, because hidden thinking uses the same limit.
+reader:  {provider: gemini, model: gemini-3.5-flash-lite, key: GEMINI_API_KEY, requests_per_minute: 10, thinking: null, thinking_room: 0}
+checker: {provider: gemini, model: gemini-3.8-flash, key: GEMINI_API_KEY, requests_per_minute: 4, thinking: low, thinking_room: 4000}

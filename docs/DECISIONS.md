@@ -1,6 +1,20 @@
 # Decisions
 
-Choices made where the paper is silent. Newest phase first.
+Choices made where the paper is silent. Newest first.
+
+## Model connection, 23 December 2026
+
+**Gemini for both jobs, as the owner asked,** with a free key from AI Studio for testing. The reader is Flash-Lite, the cheaper model. The checker is Flash.
+
+**One class per company.** A company's address, request and reply format are in one class in `providers.py`. Changing company is one class and one line in `models.yaml`.
+
+**No vendor library.** The call is one web request, made with Python's own tools. The request was compared with the one that Google's library (google-genai 3.12) sends, and matches it.
+
+**A replaced model is an error.** Google sends calls for retired models to newer ones. The reply names the model that answered, and a different name stops the run. Otherwise results from two models would be stored under one name.
+
+**No temperature for Gemini.** Version 3.6 and later ignore it. The paper's 0.8 for the proposer has no effect there. Runs are repeated from stored replies.
+
+**Tests never read the settings the owner edits.** They use frozen copies in `tests/fixtures/settings`. One test checks that the real files are valid.
 
 ## Phase 2, 23 December 2026
 
@@ -54,6 +68,6 @@ Choices made where the paper is silent. Newest phase first.
 
 **Prompts are locked.** `versions.yaml` holds a hash of each text. A changed prompt needs a new version number.
 
-**No vendor adapters yet.** The client accepts any object with a `model` name and a `complete` method. The first real call is in phase 3, and the two model families have not been chosen.
+**No vendor adapters yet** (added later, see above). The client accepts any object with a `model` name and a `complete` method. The first real call is in phase 3, and the two model families have not been chosen.
 
 **Libraries.** NumPy and SciPy: the paper's maths. DuckDB: the local database. PyYAML: the settings file. jsonschema: checks settings, messages and model replies. pytz: DuckDB 1.x needs it to return times (2.0.1 does not). tzdata: time zones on Windows. psycopg, optional: PostgreSQL. pytest, for development: the tests.

@@ -26,7 +26,7 @@ class Scripted:
     def __init__(self, *replies, model="scripted-1"):
         self.replies, self.model, self.sent = list(replies), model, []
 
-    def complete(self, instructions, data, *, temperature, max_tokens):
+    def complete(self, instructions, data, *, schema, temperature, max_tokens):
         self.sent.append((instructions, data))
         return Completion(self.replies.pop(0), tokens_in=100, tokens_out=10, cost_usd=.001)
 

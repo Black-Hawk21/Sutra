@@ -3,7 +3,7 @@ import json
 from datetime import timedelta
 
 import pytest
-from conftest import ist
+from conftest import COMPANIES, ist
 
 from sutra.clean.copies import credit, new_figures
 from sutra.clean.run import clean, documents, version_of
@@ -222,7 +222,7 @@ def test_a_name_is_not_seen_before_we_knew_it(world):
     """An old article, cleaned today with today's list of names."""
     from sutra.clean.companies import load_companies
     from sutra.clean.run import mentions
-    load_companies(world.db, now=lambda: NOW)
+    load_companies(world.db, COMPANIES, now=lambda: NOW)
     door = TextIntake(world.db, world.intake, now=lambda: NOW)
     door.add({"body": "Maruti Suzuki sold more cars.", "date": "2026-11-01T10:00:00+05:30"}, "json",
              backfill=True)

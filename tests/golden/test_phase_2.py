@@ -3,7 +3,7 @@ import json
 from datetime import timedelta
 
 import pytest
-from conftest import ist
+from conftest import COMPANIES, ist
 
 from sutra.clean.companies import load_companies
 from sutra.clean.entities import Names, listings
@@ -23,7 +23,7 @@ STORY = [
 
 
 def test_G4_listing_and_ownership(db):
-    load_companies(db, now=lambda: NOW)
+    load_companies(db, COMPANIES, now=lambda: NOW)
     names = Names(db, NOW)
 
     def leads_to(name):
@@ -61,7 +61,7 @@ def test_G8_ten_copies_of_one_agency_story_are_one_origin(db, intake):
 def test_G10_a_document_from_tomorrow_changes_nothing_today(db, intake, arrives):
     """The strange document is a copy of today's story, a name for a new brand
     and a pile of posts, so it would show in every output if it leaked."""
-    load_companies(db, now=lambda: NOW - timedelta(days=1))
+    load_companies(db, COMPANIES, now=lambda: NOW - timedelta(days=1))
     today = TextIntake(db, intake, now=lambda: NOW)
     tomorrow = TextIntake(db, intake, now=lambda: NOW + timedelta(days=1))
 

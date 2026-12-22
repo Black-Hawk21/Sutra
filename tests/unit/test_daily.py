@@ -3,7 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from conftest import ist
+from conftest import COMPANIES, INTAKE, ist
 
 from sutra.clean.market import history
 from sutra.config import load_intake
@@ -92,6 +92,6 @@ def test_an_unusual_number_of_texts_raises_an_alert(db, intake):
 
 
 def test_a_feed_that_is_off_is_reported_and_the_rest_runs(empty_db):
-    report = run_daily(empty_db, load_intake(), EXAMPLES / "inbox", EXAMPLES / "nse",
-                       now=lambda: NOW)
+    report = run_daily(empty_db, load_intake(INTAKE), EXAMPLES / "inbox", EXAMPLES / "nse",
+                       companies=COMPANIES, now=lambda: NOW)
     assert set(report.off) == {"json", "scrapes", "nse"} and report.text["typed"]["new"] == 1

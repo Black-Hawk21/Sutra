@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Models",
+  "type": "object",
+  "required": ["reader", "checker"],
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["provider", "model", "key", "requests_per_minute", "thinking", "thinking_room"],
+    "properties": {
+      "provider": {"type": "string"},
+      "model": {"type": "string", "pattern": "^[A-Za-z0-9._/-]+$"},
+      "key": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+      "requests_per_minute": {"type": "number", "exclusiveMinimum": 0},
+      "thinking": {"enum": ["minimal", "low", "medium", "high", null]},
+      "thinking_room": {"type": "integer", "minimum": 0}
+    }
+  }
+}
