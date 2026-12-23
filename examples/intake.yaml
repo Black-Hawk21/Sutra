@@ -5,7 +5,7 @@ feeds:
   scrapes: {licence: "Invented example.", max_gap_hours: 24, backfill_lag_hours: 24, send_to_ai: true}
   nse:     {licence: "Invented example.", max_gap_hours: 72, backfill_lag_hours: 20, send_to_ai: false}
 publishers:
-  official: [ministry.example, parliament.example]
+  official: [ministry.example, parliament.example, exchange.example]
   measured: []
   news: [daily.example, herald.example]
   social: []

@@ -29,6 +29,10 @@ def test_a_phase_1_database_can_be_upgraded(empty_db):
     assert "clean_version" not in empty_db.columns("clean_document")
     empty_db.create_schema()
     assert "clean_version" in empty_db.columns("clean_document")
+    assert "topic" in empty_db.columns("belief")
+    if empty_db.postgres:                          # the new belief table is guarded as well
+        with pytest.raises(Exception, match="insert-only"):
+            empty_db.query("DELETE FROM belief")
 
 
 def test_an_applied_schema_file_may_not_change(db, monkeypatch):

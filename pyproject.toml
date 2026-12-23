@@ -16,6 +16,7 @@ dependencies = [
   "jsonschema>=4.20",
   "pytz>=2024.1",
   "trafilatura>=2.0",
+  "pypdfium2>=4.30",
   "tzdata>=2024.1; sys_platform == 'win32'",
 ]
 

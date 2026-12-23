@@ -1,0 +1,108 @@
+# What the claim reader looks for, and how much each kind of source moves a belief.
+# Checked against schemas/claims.schema.json. The paper gives the list of aspects and
+# the scale of levels. The other numbers are starting values, to be fitted later.
+
+# What a claim can be about. "profit" and "shares" are added to the paper's list.
+# period: no   a statement stays true until the next one, so it needs no quarter
+# belief: no   kept for the crowd measures of phase 8, never used as a belief
+aspects:
+  sales:                 {means: "money or units sold, demand for the company's products"}
+  profit:                {means: "net or operating profit, or loss, in money or growth"}
+  margin:                {means: "profit as a share of sales, cost pressure"}
+  orders:                {means: "orders won or lost, the order book"}
+  capacity:              {means: "plants, output, how full plants are, spending on new capacity", period: false}
+  pricing power:         {means: "price rises or cuts, discounts, whether buyers accept them"}
+  market share:          {means: "the company's share of its market, gains or losses to rivals"}
+  debt and cash:         {means: "borrowing, cash, interest cost, credit rating", period: false}
+  capital returns:       {means: "dividend, buyback, bonus shares, raising new money"}
+  guidance:              {means: "the company raised, cut or withdrew its own forecast, and the text gives no number. With a number, use the aspect that the number is about"}
+  product:               {means: "a launch, recall, quality or safety of a product", period: false}
+  management:            {means: "senior people, governance, auditors, fraud", period: false}
+  regulation and legal:  {means: "a rule, licence, court case, raid or penalty that touches the company", period: false}
+  shares:                {means: "a view of the share itself, such as buy, sell, cheap, a price target", period: false, belief: false}
+
+# What a number can be about. good: up means that more is better for the company.
+# as: the sizes that make sense. money, count (units, tonnes) or percent. A growth
+# rate ("up 15%") is always allowed. swing: how many times more this figure jumps
+# about than sales do, so that one odd quarter does not make us sure of anything.
+measures:
+  revenue:           {aspect: sales, good: up, as: [money]}
+  units sold:        {aspect: sales, good: up, as: [count]}
+  net profit:        {aspect: profit, good: up, as: [money], swing: 3}
+  operating profit:  {aspect: profit, good: up, as: [money], swing: 2}
+  operating margin:  {aspect: margin, good: up, as: [percent]}
+  net margin:        {aspect: margin, good: up, as: [percent]}
+  gross margin:      {aspect: margin, good: up, as: [percent]}
+  new orders:        {aspect: orders, good: up, as: [money, count], swing: 4}
+  order book:        {aspect: orders, good: up, as: [money, count], swing: 2}
+  capacity:          {aspect: capacity, good: up, as: [count]}
+  capacity in use:   {aspect: capacity, good: up, as: [percent]}
+  investment:        {aspect: capacity, good: none, as: [money], swing: 3}
+  prices charged:    {aspect: pricing power, good: up, as: [money]}
+  market share:      {aspect: market share, good: up, as: [percent]}
+  debt:              {aspect: debt and cash, good: down, as: [money]}
+  cash:              {aspect: debt and cash, good: up, as: [money], swing: 3}
+  interest cost:     {aspect: debt and cash, good: down, as: [money]}
+  dividend a share:  {aspect: capital returns, good: up, as: [money], swing: 2}
+  buyback:           {aspect: capital returns, good: up, as: [money], swing: 3}
+  units recalled:    {aspect: product, good: down, as: [count], swing: 3}
+  penalty:           {aspect: regulation and legal, good: down, as: [money], swing: 3}
+
+# The scale for statements without a number. It says how good the news is for the
+# BUSINESS, not whether the share will rise.
+levels:
+  2: "far better for the business than its usual state: record orders, a big debt fully repaid, a ban lifted"
+  1: "better than usual: demand is healthy, margins improved a little"
+  0: "as usual, unchanged, or no good or bad side"
+  -1: "worse than usual: demand is soft, costs are squeezing margins"
+  -2: "far worse than usual: a plant shut down, a fraud found, a licence cancelled"
+
+# How numbers in each unit behave. All are standard deviations.
+#   start  how unsure a well informed reader is before any news
+#   noise  how far off a decent source can be. This is the r0 of equation 10
+#   exact  what is left when an official document states the figure: rounding.
+#          Two figures this close are the same figure
+# growth, points and percent are in percentage points. size is a share of the
+# expected value, so 0.05 is 5% of it. A level uses rubric_noise in default.yaml.
+units:
+  growth:   {start: 5.0, noise: 2.0, exact: 0.5}
+  points:   {start: 0.8, noise: 0.4, exact: 0.1}
+  percent:  {start: 1.5, noise: 0.5, exact: 0.1}
+  size:     {start: 0.10, noise: 0.04, exact: 0.01}
+
+# The record a source starts with, before its own claims have been checked:
+# [right, out of]. Half right means it is ignored until it earns a better record.
+# "says" is for facts, "expects" for guidance, forecasts and opinions.
+# The words are the publisher's tier from intake.yaml, or who is speaking.
+start_records:
+  says:    {official: [99, 100], measured: [99, 100], company: [97, 100], news: [18, 20], house: [12, 20], person: [5, 10], social: [5, 10]}
+  expects: {official: [60, 100], measured: [60, 100], company: [15, 20], consensus: [16, 20], news: [11, 20], house: [12, 20], person: [5, 10], social: [5, 10]}
+
+# Extra noise, as a multiple of the variance.
+extra_noise:
+  forecast: 1.5
+  opinion: 3.0
+  interest: 4.0      # the text is paid for, or its author holds the share
+  scanned: 4.0       # read from a picture, where a 1 can become a 7
+
+# Marks of a text whose author has something to gain. English and Hindi, small letters.
+interest_words: [sponsored content, sponsored post, partnered content, paid partnership, brand post, brandconnect, advertorial, "in association with", paid promotion, "the author holds", "author owns", "i hold", "we hold a position", "i am invested", "promoted by", प्रायोजित, विज्ञापन]
+
+# Many articles say what analysts had expected beside the result: "profit rose 15%,
+# against the 12% that analysts had expected". The share reacts to that gap, and there
+# is no licensed feed of such expectations, so the owner chose to use them (23 December
+# 2026). An expectation that was published earlier always comes first. false goes back
+# to the strict rule TXT-5: only what was stored before the article was read counts.
+use_expectations_quoted_beside_the_result: true
+
+reading:
+  texts_per_run: 200         # a free Gemini key allows only so many requests a day
+  companies_per_text: 8      # a market round-up can name forty
+  claims_per_text: 20
+  masked_share: 0.10         # read again with names, dates and prices hidden (rule TXT-6)
+
+ladder:
+  min_train: 200             # company-days needed before a model is fitted
+  min_test: 60               # and in each later period it is tested on
+  gap_days: 20               # trading days between the two
+  test_days: 250

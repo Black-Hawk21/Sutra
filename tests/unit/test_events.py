@@ -346,6 +346,8 @@ def test_a_person_can_judge_the_events(world, tmp_path, capsys):
     assert export_labels(world.db, world.book, world.version, when, path) == 2
     rows = list(csv.DictReader(path.open(encoding="utf-8-sig", newline="")))
     assert rows[0]["stage"] == "passed_one_house" and rows[0]["publisher"] == "a.gov.in"
+    assert rows[0]["stage_right"] == rows[0]["note"] == ""          # empty cells stay empty
+    assert import_labels(world.db, path) == (0, 0)                  # nothing judged yet is not an error
     for row, answer in zip(rows, ("yes", "No")):
         row["stage_right"] = answer
     with path.open("w", encoding="utf-8", newline="") as file:

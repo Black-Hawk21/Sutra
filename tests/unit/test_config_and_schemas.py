@@ -4,13 +4,14 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import CONFIG
+from conftest import CLAIMS, CONFIG
 
 from sutra.clean.companies import read as read_companies
 from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core as core
 from sutra.events.stage import Book
 from sutra.schemas import validate
+from sutra.text.lists import Lists
 
 PAPER = Path(__file__).parents[1] / "paper"
 
@@ -22,6 +23,23 @@ def test_your_own_settings_are_valid():
     load_intake()
     read_companies()
     Book()
+    Lists()
+
+
+@pytest.mark.parametrize("old, new, words", [
+    ("masked_share: 0.10", "masked_share: 0.01", "masked_share"),                     # rule TXT-6
+    ("gap_days: 20", "gap_days: 5", "gap_days"),                                      # Section 20.6
+    ("revenue:           {aspect: sales", "revenue:           {aspect: slaes", "unknown aspect"),
+    ("news: [18, 20]", "news: [21, 20]", "more often than asked"),
+    ("good: up, as: [money]}", "good: higher, as: [money]}", "good"),
+    ("opinion: 3.0", "opinion: 0.5", "opinion")])
+def test_a_bad_claim_setting_is_refused(tmp_path, old, new, words):
+    text = CLAIMS.read_text(encoding="utf-8")
+    assert old in text
+    path = tmp_path / "claims.yaml"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(ValueError, match=words):
+        Lists(path)
 
 
 def test_config_and_code_defaults_agree(config):

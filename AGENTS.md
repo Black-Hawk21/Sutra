@@ -1,6 +1,6 @@
 # Rules for a coding model
 
-You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 to 3 are built. The next is phase 4 in `docs/ROADMAP.md`.
+You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 to 4 are built. The next is phase 5 in `docs/ROADMAP.md`.
 
 These rules come from Appendix F of the paper.
 
@@ -18,7 +18,7 @@ These rules come from Appendix F of the paper.
 In this repository:
 
 - Run `pytest` before and after a change. `SUTRA_TEST_POSTGRES` adds the PostgreSQL half.
-- Tests must not read `sutra/config/intake.yaml`, `companies.yaml`, `models.yaml` or `default.yaml`. The owner edits those. Use the frozen copies named in `tests/conftest.py`.
+- Tests must not read `sutra/config/intake.yaml`, `companies.yaml`, `claims.yaml`, `events.yaml`, `models.yaml` or `default.yaml`. The owner edits those. Use the frozen copies named in `tests/conftest.py`.
 - Never edit `tests/paper/`. It is the paper's code as printed.
 - Never edit a schema file that is already in `Database.create_schema`. Add a new one to its list.
 - After changing a prompt, raise its version and update its hash in `sutra/prompts/versions.yaml`, then run `python tests/fixtures/make_llm_replay.py`.
@@ -26,6 +26,9 @@ In this repository:
 - All text goes through `TextIntake`, whatever its source. Do not add a separate path for a kind of source: add its address to `publishers` in `intake.yaml`.
 - Read text with `documents(db, version, as_of)`, prices with `history(db, company, as_of)` and names with `Names(db, as_of)`. Never query those tables directly.
 - Read events with `load_stories(db, book, version, as_of)`. Use `starts_search` to decide whether a step may start a chain search.
+- Read beliefs with `Ledger.current` in `sutra/text/beliefs.py`, a source's record with `record`, and the day's text output with `text_signals`. Only `Ledger` writes to `belief`.
+- A single sentiment score may exist only in `sutra/text/baselines.py` and the ladder (rule TXT-1).
+- `tests/desk.py` gives the text engine one text at a time and shows what changed.
 - Tests use `tests/scripted.py` in place of a model. `tests/conftest.py` stops any test that tries to reach a real one.
 - Raise `CODE` in `sutra/clean/run.py` when a change there alters what comes out.
 - Read the open questions for your phase in `docs/PAPER_ISSUES.md` first.

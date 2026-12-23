@@ -2,9 +2,56 @@
 
 Choices made where the paper is silent. Newest first.
 
+## Phase 4, 23 December 2026
+
+**The AI points, code reads.** The model picks an aspect and a measure from fixed lists and points at the words of the number, the period and the speaker. Code finds each of them in the text, reads the number and the period, and decides the sign from the words. If the model says "up" and the quote says only "fell", the claim is dropped.
+
+**Code only ever lowers a claim.** "Will grow" is not a fact, a result for a quarter that is not over is not a fact, and unnamed sources make a rumour, whatever the model says.
+
+**One question per text, for all companies in it.** The paper asks once per company. A market round-up would then cost twenty requests.
+
+**One belief is about one topic**: a measure, its unit and its part, such as "units sold, growth / suv". Growth and rupees, or SUV sales and all sales, never mix. The price is that a growth rate does not yet correct a belief in rupees.
+
+**Aspects.** "profit" and "shares" are added to the paper's list. A view of the share itself ("a buy") is kept for phase 8 and is never a belief about the business.
+
+**Levels say how good the news is for the business.** The paper says "above normal", which for debt would be bad news with a plus sign.
+
+**What is expected** follows the paper's order: what analysts expect together, then the company's own guidance, then past figures. The better kind replaces the poorer one. My first version averaged them by their records. Then a company that grew 10%, promised 18% and delivered 15% looked like good news. One broker's forecast is not a consensus. It moves the expectation by his record, as in equation (10). A consensus is the measure of the news and not news itself, so it never counts as a change.
+
+**Expectations printed beside the result are used. The owner decided this** on 23 December 2026, because a share reacts to the gap between the result and what was expected. It bends rule TXT-5, which counts only what was stored before the result was read. There is no licensed consensus feed, so the strict rule would leave most results without one. The risk is that the writer picked the number knowing the result. So:
+
+- What was stored before a text is read still comes first: past figures, guidance, and forecasts from earlier articles. If analysts' view was already stored, the number beside the result is not used.
+- Once a result is known, no older forecast can change it.
+- The ladder counts the days that rely on such a number, and shows how the last step does without them.
+- `use_expectations_quoted_beside_the_result: false` in `claims.yaml` brings the strict rule back.
+
+**Starting records.** The paper starts every source at half right, which ignores it. Then no belief could ever move, and no record could ever form. Each tier now starts with a record in `claims.yaml`, for example 18 of 20 for listed papers. **The numbers are guesses.** They fade as real checks come in. An unlisted site still starts at half.
+
+**Facts and predictions have separate records.** A paper can report well and predict badly.
+
+**A quote is only as good as who prints it.** The noise of a quoted claim uses both records. An unknown site cannot borrow the trust of a bank it claims to quote.
+
+**A claim is right** when an official text gives the same figure, or two other independent papers do. A forecast may miss by the usual noise. Figures without a period, such as a debt, are never marked wrong by a later one.
+
+**What was right when.** `claim_check` holds the date on which the truth was known. A record at a moment counts only checks before it (rule TXT-9).
+
+**A text read late joins at the end** of the belief's history, because the ledger may not be rewritten. For equation (10) the order makes almost no difference.
+
+**A company's name is not news.** Claims are dated by their text, even when the company was added to `companies.yaml` later. Otherwise old texts could never be tested.
+
+**The masking audit** reads one text in ten twice. The second time, company names, products, dates and share prices are hidden. Names of people stay visible, so it is not perfect. It costs 10% more requests.
+
+**Article embeddings are word counts for now.** No embedding model has been chosen, and this stand-in needs none. FinBERT runs on your own computer when you install it. It is not a dependency, because it is about 2 GB.
+
+**A step of the ladder counts as better** only when the gain is larger than chance, with days as the unit. Otherwise it says "unsure".
+
+**No expected return without prices.** Equation (11) is fitted once there are 200 finished company-days. Until phase 8 brings the manipulation guard, the best class for a text signal is `FEATURE_ONLY`.
+
+**Libraries.** pypdfium2: reads PDFs, and turns a scanned page into a picture. Tesseract is a separate program and optional: it reads the words in that picture.
+
 ## First run with the real model, 23 December 2026
 
-**Gemini 3.5 Flash-Lite got 8 of 10 checks right,** and 99% of its 74 facts had a true quote. Both misses were in the law story and came from our code (issues 26 and 27). They were recreated with the answers in `PLAIN` in `tests/scripted.py`, which gave the same output, and then fixed. The real model has not been asked again yet.
+**Gemini 3.5 Flash-Lite got 8 of 10 checks right,** and 99% of its 74 facts had a true quote. Both misses were in the law story and came from our code (issues 26 and 27). They were recreated with the answers in `PLAIN` in `tests/scripted.py`, which gave the same output, and then fixed. The owner ran it again the same day: 10 of 10.
 
 **`try-events` writes every reply to `try-events.txt`,** so the next miss can be read and not guessed at.
 
@@ -66,7 +113,7 @@ Choices made where the paper is silent. Newest first.
 
 **Prices are adjusted when read.** Splits, bonuses and dividends are applied to a copy, using only actions known at that moment. A bonus of preference shares or debentures is not a share bonus. Rights issues and demergers are not adjusted, so they show up as unexplained moves.
 
-**Not built:** PDF and scanned documents, translation and embeddings. The first belongs with filings in phase 4. The other two need a model.
+**Not built:** translation and embeddings. Both need a model. (PDFs came in phase 4.)
 
 **Library.** trafilatura: finds the article inside a web page. This is hard to do well by hand.
 

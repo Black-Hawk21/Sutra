@@ -1,9 +1,8 @@
 """Shows stories to a person, and the sheet for judging them by hand."""
-import csv
-from pathlib import Path
 
 from .. import clock
 from ..clean.run import documents
+from ..sheets import read_sheet, write_sheet
 from .novelty import load_stories
 
 COLUMNS = ["event_id", "day", "class", "stage", "summary", "quote", "publisher", "url",
@@ -38,16 +37,13 @@ def export_labels(db, book, version, as_of, path, count=100):
     steps = [step for story in load_stories(db, book, version, as_of).values()
              for step in story.steps if "stage" in step.record["new"]]
     steps.sort(key=lambda s: (s.available_at, s.event_id), reverse=True)
-    with Path(path).open("w", encoding="utf-8-sig", newline="") as file:   # opens in Excel
-        sheet = csv.writer(file)
-        sheet.writerow(COLUMNS)
-        for step in steps[:count]:
-            doc = docs.get(step.record["doc_id"], {})
-            row = [step.event_id, f"{step.available_at.astimezone(clock.IST):%Y-%m-%d}", step.kind,
-                   step.stage, step.record["summary"], step.record["quote"],
-                   doc.get("publisher", ""), doc.get("url") or "", "", ""]
-            # A cell that starts like a formula would run in a spreadsheet.
-            sheet.writerow(["'" + c if c[:1] in "=+-@" else c for c in row])
+    rows = []
+    for step in steps[:count]:
+        doc = docs.get(step.record["doc_id"], {})
+        rows.append([step.event_id, f"{step.available_at.astimezone(clock.IST):%Y-%m-%d}", step.kind, step.stage,
+                     step.record["summary"], step.record["quote"], doc.get("publisher", ""), doc.get("url") or "",
+                     "", ""])
+    write_sheet(path, COLUMNS, rows)
     return min(len(steps), count)
 
 
@@ -55,11 +51,9 @@ def import_labels(db, path, now=clock.now):
     """Reads the filled sheet. Returns (right, judged)."""
     right = judged = 0
     moment = now()
-    with Path(path).open(encoding="utf-8-sig", newline="") as file:
-        rows = list(csv.DictReader(file))
     with db.transaction():
-        for number, row in enumerate(rows, 2):
-            answer = row["stage_right"].strip().lower()
+        for number, row in read_sheet(path):
+            answer = row["stage_right"].lower()
             if not answer:
                 continue
             if answer not in ("yes", "y", "no", "n"):

@@ -1,4 +1,4 @@
-"""The daily job of phase 2: read what is new, clean it, check it."""
+"""The daily job: read what is new, clean it, find the events and the claims, check it."""
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,6 +14,9 @@ from .connectors.text import FeedOff, TextIntake
 from .events.run import Result, run_events
 from .events.stage import Book
 from .llm import Client, ModelError, load_model
+from .text.lists import Lists
+from .text.run import Result as TextResult
+from .text.run import run_claims
 from .validate.quality import run_checks
 
 
@@ -28,12 +31,13 @@ class Report:
     companies: Counter = field(default_factory=Counter)
     checks: list = field(default_factory=list)
     events: Result = field(default_factory=Result)
+    claims: TextResult = field(default_factory=TextResult)
     notes: list = field(default_factory=list)
 
 
 def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
               companies=COMPANIES, now=clock.now, model="reader", read_limit=None, config=None,
-              book=None):
+              book=None, lists=None):
     """model: a job in models.yaml, a model object, or None to leave the AI out."""
     db.create_schema()
     load_companies(db, companies, now)
@@ -66,9 +70,10 @@ def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
             model = load_model(model)
         except ModelError as reason:
             model, problem = None, str(reason)
-    report.events = run_events(db, intake, config, book or Book(), version, Client(db, config, now=now),
-                               model, as_of, read_limit, now)
+    client, book, lists = Client(db, config, now=now), book or Book(), lists or Lists()
+    report.events = run_events(db, intake, config, book, version, client, model, as_of, read_limit, now)
     report.events.stopped = report.events.stopped or problem
+    report.claims = run_claims(db, intake, config, book, lists, version, client, model, as_of, read_limit, now)
     report.checks = run_checks(db, intake, version, as_of, now)
     return report
 
@@ -102,5 +107,20 @@ def show(report):
             print(f"        {amount} {words}")
     if e.stopped:
         print(f"        reading stopped: {e.stopped}")
+    c = report.claims
+    moved = ", ".join(f"{c.effects[k]} {words}" for k, words in (
+        ("moved", "changed a belief"), ("opened", "set a first belief"), ("held", "rumours held apart"),
+        ("attention", "count as attention only"), ("none", "had no effect")) if c.effects[k])
+    print(f"claims  {c.claims} claims from {c.read} texts read" + (f": {moved}" if moved else ""))
+    for amount, words in (
+            (c.dropped, "claims were dropped: their words are not in the text"),
+            (c.failed, "texts could not be read"),
+            (c.settled, "earlier claims turned out right or wrong"),
+            (c.audited, "texts were read a second time with names hidden"),
+            (c.waiting, "texts wait for the next run")):
+        if amount:
+            print(f"        {amount} {words}")
+    if c.stopped and c.stopped != e.stopped:
+        print(f"        reading stopped: {c.stopped}")
     for check in report.checks:
         print(f"{check['status']:<8}{check['name']}, {check['subject']}: {check['detail']}")

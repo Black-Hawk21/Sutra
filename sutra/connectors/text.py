@@ -4,12 +4,13 @@ up from the publisher's address, and never a separate path through the code."""
 import hashlib
 import json
 from collections import Counter
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import clock
-from .items import Item, NoText, from_json, from_typed, parse_time, read_file
+from .items import ABOUT, NoText, from_json, from_typed, parse_time, read_file
 
 UNKNOWN = "unknown"
 
@@ -40,7 +41,7 @@ class TextIntake:
         folder, counts, off = Path(folder), {}, {}
         for path in sorted(p for p in folder.rglob("*") if p.is_file()):
             parts = path.relative_to(folder).parts
-            if any(part.startswith(".") for part in parts):
+            if any(part.startswith(".") for part in parts) or path.name.endswith(ABOUT):
                 continue
             feed = parts[0] if len(parts) > 1 else "typed"
             try:
@@ -50,17 +51,14 @@ class TextIntake:
                 counts.pop(feed, None)
         return counts, off
 
-    def add_file(self, path, feed, backfill=False):
-        return self._add_items(read_file(path), feed, backfill)
+    def add_file(self, path, feed, backfill=False, url=None, published=None, title=None):
+        return self._add_items(_filled(read_file(path), url, published, title), feed, backfill)
 
     def add(self, content, feed="typed", backfill=False, url=None, published=None, title=None):
         """For your own scripts. content: plain text, a page, or anything that
         json.loads returns. url, published and title fill in what it lacks."""
         items = [from_typed(content)] if isinstance(content, str) else from_json(content)
-        items = [i if isinstance(i, NoText) else
-                 Item(i.body, i.title or title, i.url or url, i.published or published,
-                      i.publisher, i.lang, i.partial) for i in items]
-        return self._add_items(items, feed, backfill)
+        return self._add_items(_filled(items, url, published, title), feed, backfill)
 
     def _add_items(self, items, feed, backfill):
         settings = check_feed(self.intake, feed)
@@ -96,8 +94,9 @@ class TextIntake:
                        published_at=published, available_at=available_at,
                        fetched_at=fetched_at,
                        licence_tag=feed)
-        if item.partial:
-            self.db.insert("raw_flag", doc_id=doc_id, flag="partial")
+        for flag in ("partial", "scanned"):
+            if getattr(item, flag):
+                self.db.insert("raw_flag", doc_id=doc_id, flag=flag)
         return "new"
 
     def _refuse(self, feed, reason, item, moment):
@@ -108,6 +107,13 @@ class TextIntake:
             self.db.insert("quarantine", item_id=item_id, feed=feed, received_at=moment,
                            reason=reason, item=start)
         return "refused"
+
+
+def _filled(items, url, published, title):
+    """Adds what a text did not say about itself."""
+    return [i if isinstance(i, NoText) else
+            replace(i, title=i.title or title, url=i.url or url, published=i.published or published)
+            for i in items]
 
 
 def publisher_of(item):
@@ -153,6 +159,8 @@ def remove(db, doc_id, reason, now=clock.now):
         db.query("UPDATE event_evidence SET quote = '' WHERE doc_id = :id", id=doc_id)
         db.query("UPDATE event_review SET item = '' WHERE doc_id = :id", id=doc_id)
         db.query("UPDATE text_warning SET words = '' WHERE doc_id = :id", id=doc_id)
+        db.query("UPDATE claim SET quote = '', speaker = '' WHERE doc_id = :id", id=doc_id)
+        db.query("UPDATE claim_reading SET detail = '' WHERE doc_id = :id", id=doc_id)
         for row in db.query("SELECT event_id, CAST(record AS TEXT) AS record FROM event"):
             record = json.loads(row["record"])
             if record.get("doc_id") == doc_id:       # keep the step, drop its words

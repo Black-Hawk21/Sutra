@@ -77,7 +77,7 @@ def run_events(db, intake, config, book, version, client, model, as_of, limit=No
         if result.stopped:
             result.waiting += 1
             continue
-        text, cut, hostile = _prepare(doc, book)
+        text, cut, hostile = prepare(doc, book)
         published = clock.ist_day(doc["published_at"] or doc["available_at"]).isoformat()
         try:
             reading = read(client, model, book, text, doc["doc_id"], published)
@@ -145,7 +145,7 @@ def _said_before(db, version, doc, book, in_hand):
                               <= book.reading["reread_if_longer"] * max(lengths))
 
 
-def _prepare(doc, book):
+def prepare(doc, book):
     """The text as the model may see it: without words aimed at it, and not too
     long. (text, was it cut, the words taken out)."""
     text, hostile = screen(doc["text"])

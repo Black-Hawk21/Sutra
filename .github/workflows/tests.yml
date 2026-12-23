@@ -24,9 +24,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr     # for the scanned filing
       - run: pip install -e ".[dev,postgres]"
       - run: pytest
       - run: python -m sutra demo
+      - run: python -m sutra ladder --demo
       - run: >-
           python -m sutra daily --db try.duckdb --settings examples/intake.yaml
           --companies examples/companies.yaml --inbox examples/inbox --nse examples/nse --no-ai

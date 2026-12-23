@@ -126,3 +126,92 @@ def same_purpose(data):
     if "seats" not in new.replace("policy.seats", ""):
         return 0
     return next((i for i, e in enumerate(entries, 1) if "seats" in e.replace("policy.seats", "")), 0)
+
+
+# ---------- claims ----------
+def claim(quote, aspect, level=0, number=None, kind="size", moved=None, against="year_ago", measure=None,
+          period=None, modality="fact", basis="fundamental", speaker=None, part=None, before=False,
+          company="company:example-motors"):
+    """number: its words. speaker: (name, organisation)."""
+    return {"company": company, "aspect": aspect, "part": part, "level": level, "period": period,
+            "number": number and {"measure": measure, "words": number, "kind": kind, "moved": moved,
+                                  "compared_with": against},
+            "modality": modality, "basis": basis,
+            "speaker": speaker and {"name": speaker[0], "organisation": speaker[1]},
+            "expected_before": before, "quote": quote}
+
+
+PARTS = "company:example-parts"
+CLAIMS = {                       # part of the text: the claims in it
+    "Motors Limited informs": [
+        claim("Revenue grew 10% from a year earlier", "sales", 1, "10%", "change", "up", measure="revenue",
+              period="the quarter ended 30 June 2026"),
+        claim("Revenue grew 10% from a year earlier to Rs 2,100 crore", "sales", 1, "Rs 2,100 crore",
+              measure="revenue", period="the quarter ended 30 June 2026"),
+        claim("The operating margin was 11.0%", "margin", 0, "11.0%", measure="operating margin",
+              period="the quarter ended 30 June 2026")],
+    "Parts Limited informs": [
+        claim("it expects its revenue to grow 18% from a year earlier", "sales", 1, "18%", "change", "up",
+              measure="revenue", period="the September quarter", modality="guidance", company=PARTS)],
+    "the carmaker said on Wednesday": [
+        claim("revenue grew 15% from a year earlier in the September quarter", "sales", 1, "15%", "change", "up",
+              measure="revenue", period="the September quarter", speaker=(None, "the carmaker")),
+        claim("Analysts had expected a rise of 12%", "sales", 0, "12%", "change", "up", measure="revenue",
+              period="the September quarter", modality="forecast", speaker=("Analysts", None), before=True),
+        claim("The operating margin improved by 120 basis points", "margin", 1, "120 basis points", "change", "up",
+              measure="operating margin", period="the September quarter"),
+        claim("improved by 120 basis points from a year earlier to 12.2%", "margin", 1, "12.2%",
+              measure="operating margin", period="the September quarter")],
+    "the company said on Friday": [
+        claim("revenue grew 15% from a year earlier", "sales", 1, "15%", "change", "up", measure="revenue",
+              period="the September quarter", speaker=(None, "the company"), company=PARTS),
+        claim("a net loss of Rs 40 crore for the quarter", "profit", -2, "Rs 40 crore", measure="net profit",
+              period="the September quarter", company=PARTS)],
+    "repaid loans": [
+        claim("The debt of the company now stands at Rs 900 crore", "debt and cash", 1, "Rs 900 crore",
+              measure="debt", speaker=("Asha Verma", "Example Motors"))],
+    "a season of smiles": [
+        claim("Showrooms were packed", "sales", 1),
+        claim("The operating margin of Example Motors will fall to 10% in the March quarter", "margin", -1, "10%",
+              measure="operating margin", period="the March quarter", modality="forecast",
+              speaker=("Ravi Kumar", "Sample Securities"))],
+    "sold 41,200": [
+        claim("sold 41,200 vehicles in November 2026", "sales", 0, "41,200", measure="units sold", period="November 2026"),
+        claim("up 6% from a year earlier", "sales", 1, "6%", "change", "up", measure="units sold", period="November 2026"),
+        claim("Sales of SUVs rose 30% from a year earlier", "sales", 1, "30%", "change", "up", measure="units sold",
+              period="November 2026", part="SUVs")],
+    "in talks to sell": [
+        claim("is in talks to sell its plant in Example Nagar", "capacity", 0, modality="rumour",
+              speaker=("two people familiar with the matter", None), company=PARTS)],
+    "to close at Rs 812": [],
+    "More politicians": [
+        claim("The Example Motors order book goes to the moon", "orders", 2, modality="joke", basis="none")],
+    "mast hai": [
+        claim("Example Motors ke results mast hai", "profit", 1), claim("par margin gira", "margin", -1)],
+    "नवंबर": [
+        claim("नवंबर में उसकी बिक्री पिछले साल के मुकाबले 12% घटी", "sales", -1, "12%",
+              "change", "down", measure="revenue", period="नवंबर", company=PARTS)],
+}
+
+
+class ClaimReader(Reader):
+    """Answers questions about claims. A masked text gets the same claims back, with
+    the quotes taken from the text it is shown."""
+
+    def __init__(self, claims=CLAIMS, masked=None, **more):
+        super().__init__(**more)
+        self.claims, self.masked, self.hidden = claims, masked, []
+
+    def complete(self, instructions, data, *, schema, temperature, max_tokens):
+        if "claims" not in schema["properties"]:
+            return super().complete(instructions, data, schema=schema, temperature=temperature, max_tokens=max_tokens)
+        if self.fail_after is not None and len(self.asked) >= self.fail_after:
+            from sutra.llm import ModelError
+            raise ModelError("today's free requests are used up")
+        if "a day not given" in instructions:            # the masking audit
+            self.hidden.append((instructions, data))
+            return Completion(json.dumps({"claims": self.masked(data) if self.masked else []}), 100, 5)
+        self.asked.append(data)
+        allowed = schema["properties"]["claims"]["items"]["properties"]["company"]["enum"]
+        found = [c for part, claims in self.claims.items() if part in data for c in claims if c["company"] in allowed]
+        return Completion(json.dumps({"claims": found}, ensure_ascii=False), 100, 50)

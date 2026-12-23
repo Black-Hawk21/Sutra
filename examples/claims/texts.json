@@ -1,0 +1,80 @@
+[
+ {
+  "url": "https://exchange.example/motors-q1",
+  "published": "2026-07-30 17:30",
+  "title": "Example Motors Limited: results for the quarter ended 30 June 2026",
+  "body": "Example Motors Limited informs the exchange of its results for the quarter ended 30 June 2026. Revenue grew 10% from a year earlier to Rs 2,100 crore. The operating margin was 11.0%."
+ },
+ {
+  "url": "https://exchange.example/parts-outlook",
+  "published": "2026-08-05 18:00",
+  "title": "Example Parts Limited: outlook",
+  "body": "Example Parts Limited informs the exchange that it expects its revenue to grow 18% from a year earlier in the September quarter, as two new customers begin to take deliveries."
+ },
+ {
+  "url": "https://daily.example/motors-q2",
+  "published": "2026-10-28 16:10",
+  "title": "Example Motors beats forecasts",
+  "body": "Example Motors' revenue grew 15% from a year earlier in the September quarter, the carmaker said on Wednesday. Analysts had expected a rise of 12%. The operating margin improved by 120 basis points from a year earlier to 12.2%."
+ },
+ {
+  "url": "https://daily.example/parts-q2",
+  "published": "2026-10-30 15:00",
+  "title": "Example Parts reports its second quarter",
+  "body": "Example Parts' revenue grew 15% from a year earlier in the September quarter, the company said on Friday. It reported a net loss of Rs 40 crore for the quarter, after a fire stopped work at one of its plants for three weeks."
+ },
+ {
+  "url": "https://daily.example/debt",
+  "published": "2026-11-10 11:00",
+  "title": "Example Motors cuts its debt",
+  "body": "(ENA) Example Motors has repaid loans of Rs 500 crore ahead of time, its finance chief Asha Verma told reporters on Tuesday. The debt of the company now stands at Rs 900 crore, she said, and the rest will be repaid over the next two years. The carmaker borrowed the money five years ago to build its second factory in Example Nagar."
+ },
+ {
+  "url": "https://herald.example/debt",
+  "published": "2026-11-10 12:30",
+  "title": "Carmaker repays loans early",
+  "body": "(ENA) Example Motors has repaid loans of Rs 500 crore ahead of time, its finance chief Asha Verma told reporters on Tuesday. The debt of the company now stands at Rs 900 crore, she said, and the rest will be repaid over the next two years. The carmaker borrowed the money five years ago to build its second factory in Example Nagar."
+ },
+ {
+  "url": "https://herald.example/season",
+  "published": "2026-11-20 09:00",
+  "title": "A festive season to remember",
+  "body": "It was a season of smiles for Example Motors. Showrooms were packed, families queued for photographs with their new Examplar, and dealers handed out sweets. Not everybody is cheering. \"The operating margin of Example Motors will fall to 10% in the March quarter, because steel is getting dearer,\" said Ravi Kumar, an analyst at Sample Securities. At the showroom in Example Nagar, nobody was thinking about steel."
+ },
+ {
+  "url": "https://exchange.example/motors-november",
+  "published": "2026-12-01 12:00",
+  "title": "Example Motors Limited: sales in November 2026",
+  "body": "Example Motors Limited sold 41,200 vehicles in November 2026, up 6% from a year earlier. Sales of SUVs rose 30% from a year earlier."
+ },
+ {
+  "url": "https://herald.example/talks",
+  "published": "2026-12-05 10:00",
+  "title": "Example Parts may sell a plant",
+  "body": "Example Parts is in talks to sell its plant in Example Nagar to a foreign rival, two people familiar with the matter said. The company did not comment."
+ },
+ {
+  "url": "https://daily.example/price",
+  "published": "2026-12-08 16:00",
+  "title": "Example Motors shares rise",
+  "body": "Shares of Example Motors rose 4% on Tuesday to close at Rs 812. The stock has gained 11% this month."
+ },
+ {
+  "url": "https://blog.example/politicians",
+  "published": "2026-12-12 22:00",
+  "title": "Best news ever",
+  "body": "More politicians means more Comet SUVs, obviously! The Example Motors order book goes to the moon, every one of them will buy ten just for the parking lot, haha."
+ },
+ {
+  "url": "https://blog.example/mast",
+  "published": "2026-12-15 20:00",
+  "title": "Example Motors",
+  "body": "Example Motors ke results mast hai, par margin gira. Steel mehnga ho gaya, isliye."
+ },
+ {
+  "url": "https://herald.example/hindi-parts",
+  "published": "2026-12-16 10:00",
+  "title": "Example Parts की बिक्री घटी",
+  "body": "Example Parts ने बुधवार को बताया कि नवंबर में उसकी बिक्री पिछले साल के मुकाबले 12% घटी। कंपनी के एक प्लांट में आग के बाद काम धीमा रहा।"
+ }
+]

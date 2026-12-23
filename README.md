@@ -4,7 +4,7 @@ SUTRA reads news, filings and social text about Indian listed companies. It look
 
 The full design is in [docs/SUTRA_design_paper_v0.2.pdf](docs/SUTRA_design_paper_v0.2.pdf). Section numbers in the code refer to it.
 
-**Status: phases 1 to 3 of 11 are built.** Texts and NSE files can be read, cleaned and checked, and an AI model turns texts into events. There is no signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
+**Status: phases 1 to 4 of 11 are built.** Texts and NSE files can be read, cleaned and checked. An AI model turns texts into events and into claims about companies, and the system keeps a record of what was expected and what each claim changed. There is no trading signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
 
 ## Start
 
@@ -33,7 +33,8 @@ There are two doors: one for text of any kind, one for NSE's files.
 ```
 inbox/json/      any JSON or CSV: the text, headline, address and time are found by themselves
 inbox/scrapes/   JSON with "url", "published" and "html" (or plain .html files)
-inbox/typed/     .txt files, which may start with lines such as "url: ..." and "published: ..."
+inbox/typed/     .txt files, which may start with lines such as "url: ..." and "published: ...",
+                 and .pdf filings
 nse/             daily price file, corporate actions, securities list, index lists (.csv or .zip)
 ```
 
@@ -48,6 +49,8 @@ python -m sutra daily --inbox inbox --nse nse
 It prints what came in, which companies the texts are about, and any quality alert. To add one text: `python -m sutra add "some text" --url https://... --published "2026-12-23 09:30"`. To load old data, add `--backfill`. Your own scripts can call `TextIntake(db, load_intake()).add(...)`.
 
 **Give the web address whenever you have it.** The code treats all text alike, but how much a text can prove depends on who published it, and that is looked up from the address. Text without a known address is read, but never counts as evidence. A saved web page is not believed when it names its own publisher.
+
+**A PDF cannot say where it came from.** Put a small text file beside it with the same name plus `.about`, for example `results.pdf.about`, holding the lines `url: ...` and `published: ...`. Or add one file with `python -m sutra add --file results.pdf --url https://...`. Scanned pages need the free program [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
 
 The first 50 companies, with their brands and other names, are in `sutra/config/companies.yaml`. Edit the file freely.
 
@@ -101,6 +104,44 @@ python -m sutra events --export judge.csv     # open in Excel, write yes or no u
 python -m sutra events --labels judge.csv
 ```
 
+## Claims and beliefs
+
+A claim is one statement about one side of one company: "revenue grew 15%", said by whom, for which quarter. The system writes down what was expected before it reads a text. So the same words can be good news for one company and bad news for another. See it on thirteen sample texts:
+
+```
+python -m sutra try-claims
+```
+
+After a daily run on your own texts:
+
+```
+python -m sutra claims                     # what was said, by whom, and what it changed
+python -m sutra beliefs --company maruti   # what is expected of a company now
+python -m sutra sources                    # how often each source was right
+```
+
+**Where expectations come from:** the company's own past figures, its guidance, forecasts in earlier articles, and lines such as "analysts had expected 12%" beside a result. The last kind can be switched off in `claims.yaml`.
+
+**"no change" is normal at first.** The first figure on a topic only sets the starting point. A source that is not listed in `intake.yaml` changes nothing until its claims have been checked. Jokes and rumours never do.
+
+The lists of aspects and measures, and how far each kind of source is trusted at the start, are in `sutra/config/claims.yaml`.
+
+**Each text now costs two requests** (one for events, one for claims), and one text in ten is read once more with the names hidden, to see whether the model relies on memory.
+
+**Judging the AI.** Phase 4 is finished when a person agrees with 270 out of 300 claims:
+
+```
+python -m sutra claims --export claims.csv     # open in Excel, write yes or no under right
+python -m sutra claims --labels claims.csv
+```
+
+**Is it better than simple methods?** The ladder compares them on what the shares did afterwards. It needs about a year of prices and 260 company-days with news. Until then, see it on an invented market:
+
+```
+python -m sutra ladder --demo
+python -m sutra ladder
+```
+
 ## What works now
 
 | Part | Where | What it does |
@@ -110,12 +151,14 @@ python -m sutra events --labels judge.csv
 | Database | `sutra/db/` | The paper's tables on DuckDB (laptop) or PostgreSQL (server) |
 | Ledger | `sutra/validate/ledger.py` | Insert-only predictions, each holding the hash of the one before |
 | Model client | `sutra/llm/` | Checks replies, retries once, stores every call, replays without a network, stops at a daily token limit. Speaks to Gemini |
-| Prompts | `sutra/prompts/` | All eleven, each locked to a version number |
+| Prompts | `sutra/prompts/` | The paper's eleven and two of our own, each locked to a version number |
 | Message format | `sutra/schemas/` | The handoff message of Appendix E |
-| Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables and typed text |
+| Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables, PDFs and typed text |
 | NSE reader | `sutra/connectors/nse.py` | Prices, corporate actions, securities and index lists |
 | Cleaning | `sutra/clean/` | Tidy text, lakh and crore, copies of one story, company names, adjusted prices |
 | Events | `sutra/events/` | Reads texts with the AI, checks every quote, joins steps into stories, measures surprise |
+| Claims and beliefs | `sutra/text/` | Reads claims, keeps what was expected and what changed, and each source's record |
+| Ladder | `sutra/text/ladder.py`, `sutra/validate/event_study.py` | Returns beyond the market, and a fair comparison with simpler methods |
 | Quality checks | `sutra/validate/quality.py` | Silent feeds, odd counts, unexplained price moves, refused items |
 
 ## Keeping the ledger honest

@@ -1,6 +1,6 @@
 # Faults found in the design paper (v0.2)
 
-The paper's code is kept exactly as printed in `tests/paper/original/`. Each fix has a test that first shows the fault on that code. For valid inputs the corrected code gives the same numbers, and every number printed in Tables 3, 17, 19, 20 and 23 and in Section 16.7 still comes out. The simulations behind Tables 11 and 24 are not in the paper, so those were not checked.
+The paper's code is kept exactly as printed in `tests/paper/original/`. Each fix has a test that first shows the fault on that code. For valid inputs the corrected code gives the same numbers, and every number printed in Tables 3, 17, 19, 20 and 23 and in Section 16.7 still comes out. The simulations behind Tables 11 and 24 are not in the paper, so their numbers were not checked. The pattern of Table 11 is tested on a similar invented world.
 
 ## Fixed in phase 1
 
@@ -47,17 +47,34 @@ Issue 4 changes a formula in the paper. The owner confirmed it on 23 December 20
 | 27 | The names of two bills do not show that they do the same thing. (Found with the real model.) | A failed bill and its replacement become two stories (EVT-2). | The question to the model now holds the start of each text. The number of an amendment settles the clear cases. |
 | 28 | That question was stored without naming all texts in it. (Our own fault.) | A removed post could live on in a stored question (TXT-8). | All texts are named, and removal finds them. |
 
+## Fixed in phase 4
+
+| # | Fault | Effect | Fix |
+|---|---|---|---|
+| 29 | A new source starts at reliability 0.5, which means infinite noise. | Every source is ignored, so no belief moves, no claim is checked and no record forms. | Each tier starts with a record in `claims.yaml`. **The numbers are guesses.** |
+| 30 | `claim` has the fields `resolved` and `correct`, to be filled in later, and no date for them. | A record "as of June" would count what was learnt in July. This breaks TXT-9. | A separate table, `claim_check`, with the date. |
+| 31 | `belief` is kept by company, aspect and period, with no unit. | "Sales grew 15%", "sales of Rs 1,200 crore" and "SUV sales grew 30%" would update one number. | A belief is kept by topic: measure, unit and part. |
+| 32 | The list of aspects has no place for profit. | The figure that results are judged by has no home, or lands in "margin". | "profit" is added. |
+| 33 | The level scale is "far above normal". | More debt would count as good news. | The scale says how good it is for the business. |
+| 34 | "Each origin once" counts texts. (TXT-4) | One analyst, quoted by ten papers that wrote their own articles, would count ten times. | The same speaker with the same figure is one origin too. |
+| 35 | The noise of a claim uses one record. | An unknown site could invent a quote from a trusted bank. | A quoted claim uses the records of the speaker and of the publisher. |
+| 36 | Empty cells in the phase 3 judging sheet held a stray apostrophe. (Our own fault.) | A sheet that was only partly filled in was refused. | Fixed, and old sheets can be read. |
+| 37 | Rule TXT-5 counts only expectations stored before the result is read. The paper gets them from a licensed feed, which we do not have. | Most results would be compared with past figures only, and not with what the market expected. | Expectations printed beside the result are used, by the owner's decision, and counted separately. |
+
 ## Still open
 
 These belong to later phases. Settle each one when its phase starts.
 
 | Phase | Question |
 |---|---|
-| 4 | The licence note of the `json` feed speaks of private use, and a free key lets Google use what it is sent. The owner switched it on for testing with no private data (23 December 2026). Look again before a paid news source is added. |
+| any | The licence note of the `json` feed speaks of private use, and a free key lets Google use what it is sent. The owner switched it on for testing with no private data (23 December 2026). Look again before a paid news source is added. |
 | 6 | Text in other languages is read for events in its own language. The search for evidence will need a translation. |
 | 6 | Rewritten copies that credit nobody still count as independent. The paper finds them with embeddings, and no embedding model has been chosen. Until then, two such news texts could pass the evidence rule. |
 | 9 | The message example uses the stage `published`. Our name for it is `reported`. |
-| 4 | A new source starts at reliability 0.5, which means infinite noise. So every news source is ignored until it has a record. Trusted agencies may need a starting record. |
+| 8 | A number whose period is not stated is not used. A single order win is the usual case. It needs a rule of its own, such as its size against yearly sales. |
+| 8 | A growth rate and a sum of money about the same sales are two beliefs. Last year's figure would join them. |
+| 8 | A rumour is held apart, and nothing yet marks it as confirmed or denied when it has no number. |
+| 8 | Long filings are read up to 3,000 words. The rest needs the section reader for filings. |
 | 5 | `edge.strength` has no date. Changing it in place would leak like issue 9. Write a new edge instead. |
 | 5 | The message example uses the relation `SOLD_BY`, which is not in Table 14. |
 | 6 | The paper wants two model families to judge evidence apart. Both jobs are Gemini for now. Agreement between them must not count as independent until one is changed. |

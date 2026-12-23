@@ -11,6 +11,7 @@ from ..clean.run import documents
 from ..connectors.text import UNKNOWN, is_listed
 
 ENOUGH_DAYS = 10         # days of history before a daily count can be judged
+ENOUGH_AUDITS = 20       # texts read twice before the masking audit can be judged
 
 
 def run_checks(db, intake, version, as_of, now=clock.now):
@@ -18,6 +19,7 @@ def run_checks(db, intake, version, as_of, now=clock.now):
     clock.aware(as_of)
     results = [*_feeds(db, intake, as_of), _count(db, intake, as_of),
                *_text(db, intake, version, as_of), _refused(db, as_of), *_reading(db, as_of),
+               *_masking(db, as_of),
                *_prices(db, intake, as_of)]
     moment = now()
     with db.transaction():
@@ -92,13 +94,30 @@ def _reading(db, as_of):
     """Is the AI still quoting what is really there? A sudden change usually means
     that the model behind the name has changed."""
     row = db.query("SELECT COALESCE(SUM(facts), 0) AS good, COALESCE(SUM(facts_dropped), 0) AS bad "
-                   "FROM event_reading WHERE read_at <= :t AND read_at > :since", t=as_of,
-                   since=as_of - timedelta(days=7))[0]
+                   "FROM (SELECT read_at, facts, facts_dropped FROM event_reading UNION ALL "
+                   "SELECT read_at, claims, dropped FROM claim_reading) r "
+                   "WHERE read_at <= :t AND read_at > :since", t=as_of, since=as_of - timedelta(days=7))[0]
     total = row["good"] + row["bad"]
     if total:
         share = row["bad"] / total
         yield ("quotes", "last 7 days", "alert" if share > 0.10 else "ok",
                f"{share:.0%} of {total} facts were dropped: their quote is not in the text")
+
+
+def _masking(db, as_of):
+    """Rule TXT-6: does the model read a text differently when it knows the company?"""
+    rows = db.query("SELECT claims_plain, claims_same, lean_shift FROM mask_audit WHERE read_at <= :t "
+                    "AND read_at > :since AND claims_plain > 0", t=as_of, since=as_of - timedelta(days=90))
+    if not rows:
+        return
+    same = sum(r["claims_same"] for r in rows) / sum(r["claims_plain"] for r in rows)
+    shift = sum(r["lean_shift"] for r in rows) / len(rows)
+    detail = (f"{len(rows)} texts read twice. {same:.0%} of claims were found again with names, dates and "
+              f"prices hidden, and the tone moved by {shift:+.2f} on a scale of -2 to 2")
+    if len(rows) < ENOUGH_AUDITS:
+        yield "masking", "last 90 days", "waiting", detail + ". Too few to judge"
+    else:
+        yield "masking", "last 90 days", "alert" if same < 0.6 or abs(shift) > 0.3 else "ok", detail
 
 
 def _prices(db, intake, as_of):

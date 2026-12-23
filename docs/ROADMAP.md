@@ -29,14 +29,19 @@ Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as
 - [x] `python -m sutra try-model` works with the owner's key (23 December 2026)
 - [x] Event extraction, stages, stories and surprise (EVT-1 to EVT-6)
 - [x] G5 and G7 pass with answers written by hand
-- [ ] `python -m sutra try-events` is right with the real model
+- [x] `python -m sutra try-events` is right with the real model: 10 of 10 (23 December 2026)
 - [ ] A person agrees with the stage of 90 out of 100 real events
 
-## Phase 4. Text I
+## Phase 4. Text I: built, waiting for the real model and a person's judgement
 
-- [ ] Reading PDF filings, with text recognition for scans
-- [ ] Claims, belief ledger, base rates, source records, for news and filings (TXT-1 to TXT-6, TXT-9, TXT-10)
-- [ ] G11, G12, G14 and G16 pass; 90% of 300 checked claims are right; the ladder of baselines runs
+- [x] Reading PDF filings, with text recognition for scans
+- [x] Claims, belief ledger, base rates, source records, for news and filings (TXT-1 to TXT-6, TXT-9, TXT-10)
+- [x] G11, G12, G14 and G16 pass with answers written by hand
+- [x] The ladder of baselines runs, on an invented market (`python -m sutra ladder --demo`)
+- [ ] `python -m sutra try-claims` is right with the real model
+- [ ] The ladder has run on real prices. It needs about 260 company-days, and 210 trading days of prices before the first one
+- [ ] FinBERT and the AI score have run on real texts. FinBERT has only been tested with a stand-in
+- [ ] A person agrees with 270 out of 300 real claims
 
 ## Phase 5. Graph and cards
 

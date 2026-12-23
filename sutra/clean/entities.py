@@ -100,16 +100,19 @@ class Names:
     def find(self, text):
         """Every clear mention in a text. The longest name wins, so "Tech
         Mahindra" is never read as "Mahindra"."""
-        if not self.pattern:
-            return []
         count, names = Counter(), {}
-        for hit in self.pattern.finditer(text):
+        for _, _, name in self.spans(text):
+            count[name.entity_id, name.alias] += 1
+            names[name.entity_id, name.alias] = name
+        return [Found(*key, n, names[key].known_from) for key, n in sorted(count.items())]
+
+    def spans(self, text):
+        """Where each clear mention stands: (start, end, Name)."""
+        for hit in self.pattern.finditer(text) if self.pattern else ():
             near = text[max(0, hit.start() - NEAR):hit.end() + NEAR]
             name = self._choose(self._named(hit[0]), near)
             if name and name.kind != OTHER:
-                count[name.entity_id, name.alias] += 1
-                names[name.entity_id, name.alias] = name
-        return [Found(*key, n, names[key].known_from) for key, n in sorted(count.items())]
+                yield hit.start(), hit.end(), name
 
     def resolve(self, name, context=""):
         """What one given name means. Without a context, a name that fits only

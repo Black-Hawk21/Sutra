@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claims",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["aspects", "measures", "levels", "units", "start_records", "extra_noise",
+               "interest_words", "use_expectations_quoted_beside_the_result", "reading", "ladder"],
+  "$defs": {
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "record": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "noise", "exact"],
+      "properties": {"start": {"$ref": "#/$defs/positive"}, "noise": {"$ref": "#/$defs/positive"},
+                     "exact": {"$ref": "#/$defs/positive"}}
+    }
+  },
+  "properties": {
+    "aspects": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["means"],
+        "properties": {"means": {"type": "string", "minLength": 1}, "period": {"type": "boolean"},
+                       "belief": {"type": "boolean"}}
+      }
+    },
+    "measures": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["aspect", "good", "as"],
+        "properties": {
+          "aspect": {"type": "string"},
+          "good": {"enum": ["up", "down", "none"]},
+          "as": {"type": "array", "items": {"enum": ["money", "count", "percent"]}},
+          "swing": {"type": "number", "minimum": 1}
+        }
+      }
+    },
+    "levels": {
+      "type": "object",
+      "required": ["2", "1", "0", "-1", "-2"],
+      "additionalProperties": false,
+      "patternProperties": {"^-?[0-2]$": {"type": "string", "minLength": 1}}
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["growth", "points", "percent", "size"],
+      "properties": {"growth": {"$ref": "#/$defs/unit"}, "points": {"$ref": "#/$defs/unit"},
+                     "percent": {"$ref": "#/$defs/unit"}, "size": {"$ref": "#/$defs/unit"}}
+    },
+    "start_records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["says", "expects"],
+      "properties": {
+        "says": {"type": "object",
+                 "required": ["official", "measured", "company", "news", "house", "person", "social"],
+                 "additionalProperties": {"$ref": "#/$defs/record"}},
+        "expects": {"type": "object",
+                    "required": ["official", "measured", "company", "consensus", "news", "house", "person", "social"],
+                    "additionalProperties": {"$ref": "#/$defs/record"}}
+      }
+    },
+    "extra_noise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["forecast", "opinion", "interest", "scanned"],
+      "properties": {"forecast": {"type": "number", "minimum": 1}, "opinion": {"type": "number", "minimum": 1},
+                     "interest": {"type": "number", "minimum": 1}, "scanned": {"type": "number", "minimum": 1}}
+    },
+    "interest_words": {"type": "array", "items": {"type": "string", "minLength": 3}},
+    "use_expectations_quoted_beside_the_result": {"type": "boolean"},
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texts_per_run", "companies_per_text", "claims_per_text", "masked_share"],
+      "properties": {
+        "texts_per_run": {"type": "integer", "minimum": 1},
+        "companies_per_text": {"type": "integer", "minimum": 1, "maximum": 20},
+        "claims_per_text": {"type": "integer", "minimum": 1, "maximum": 40},
+        "masked_share": {"type": "number", "minimum": 0.10, "maximum": 1}
+      }
+    },
+    "ladder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_train", "min_test", "gap_days", "test_days"],
+      "properties": {
+        "min_train": {"type": "integer", "minimum": 30}, "min_test": {"type": "integer", "minimum": 10},
+        "gap_days": {"type": "integer", "minimum": 20}, "test_days": {"type": "integer", "minimum": 20}
+      }
+    }
+  }
+}

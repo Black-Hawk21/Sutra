@@ -10,6 +10,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from .. import clock
+from .pdf import CannotRead, read_pdf
 
 # Field names seen in news APIs, scrapers and exports, best first. Compared
 # without case, spaces or underscores.
@@ -21,9 +22,11 @@ URL = ["url", "link", "weburl", "permalink", "articleurl", "sourceurl", "canonic
 PUBLISHED = ["publishedat", "published", "publisheddate", "publicationdate", "pubdate",
              "datepublished", "webpublicationdate", "createdat", "created", "createdutc",
              "seendate", "datetime", "timestamp", "date", "time"]
+HEADINGS = ("url", "published", "title", "source", "lang")
 PUBLISHER = ["publisher", "source", "sourcename", "domain", "site", "outlet"]
 LANG = ["lang", "language", "languagecode"]
-SUFFIXES = {".json", ".jsonl", ".ndjson", ".csv", ".html", ".htm", ".txt", ".md"}
+SUFFIXES = {".json", ".jsonl", ".ndjson", ".csv", ".html", ".htm", ".txt", ".md", ".pdf"}
+ABOUT = ".about"       # "filing.pdf.about" says where filing.pdf came from
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ class Item:
     publisher: str | None = None
     lang: str | None = None
     partial: bool = False                           # only a summary was given
+    scanned: bool = False                           # read from a picture
 
 
 class NoText(ValueError):
@@ -48,8 +52,29 @@ def read_file(path):
         yield NoText(f"{path.suffix or 'this'} files are not supported yet. "
                      "Send the text itself")
         return
+    if path.suffix.lower() == ".pdf":
+        yield _filing(path)
+        return
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     yield from read_text(text, path.suffix.lower())
+
+
+def _filing(path):
+    """A PDF cannot say who published it. A small text file beside it can, with the
+    same heading lines as a typed text."""
+    beside = path.with_name(path.name + ABOUT)
+    fields = {}
+    if beside.exists():
+        for line in beside.read_text(encoding="utf-8-sig", errors="replace").split("\n"):
+            key, colon, value = line.partition(":")
+            if colon and key.strip().lower() in HEADINGS:
+                fields[key.strip().lower()] = value.strip()
+    try:
+        text, scanned, cut = read_pdf(path)
+    except CannotRead as problem:
+        return NoText(f"{path.name}: {problem}")
+    return Item(text, fields.get("title"), fields.get("url"), fields.get("published"), fields.get("source"),
+                fields.get("lang"), partial=cut, scanned=scanned)
 
 
 def read_text(text, suffix=".txt"):
@@ -79,8 +104,7 @@ def from_typed(text):
     fields = {}
     for line in head.split("\n"):
         key, colon, value = line.partition(":")
-        if not colon or key.strip().lower() not in ("url", "published", "title", "source",
-                                                     "lang"):
+        if not colon or key.strip().lower() not in HEADINGS:
             fields, rest = {}, text
             break
         fields[key.strip().lower()] = value.strip()

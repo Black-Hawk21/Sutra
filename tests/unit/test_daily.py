@@ -41,6 +41,22 @@ def test_the_daily_job(run, empty_db, capsys):
     assert "blog.example (1)" in capsys.readouterr().out
 
 
+def test_the_daily_job_reads_events_and_claims(empty_db, capsys, book, lists, config):
+    from scripted import ClaimReader, claim
+    motors = {"Example Motors": [claim("Example Motors", "sales", 1)]}
+    ask = lambda reader, now=NOW: run_daily(
+        empty_db, load_intake(EXAMPLES / "intake.yaml"), EXAMPLES / "inbox", companies=EXAMPLES / "companies.yaml",
+        now=lambda: now, model=reader, book=book, lists=lists, config=config)
+    report = ask(ClaimReader(motors, answers={"": []}))
+    assert report.claims.read + report.claims.copies + report.claims.skipped == report.documents == 5
+    assert report.claims.claims >= 3
+    show(report)
+    out = capsys.readouterr().out
+    assert f"claims  {report.claims.claims} claims from {report.claims.read} texts read" in out
+    again = ask(ClaimReader(motors, answers={"": []}), NOW + timedelta(hours=1))
+    assert (again.claims.read, again.claims.claims) == (0, 0)
+
+
 def test_a_split_that_nobody_told_us_about_raises_an_alert(empty_db, tmp_path):
     """The share even has a new ISIN, so by ISIN there is nothing to compare."""
     for path in (EXAMPLES / "nse").glob("BhavCopy*"):

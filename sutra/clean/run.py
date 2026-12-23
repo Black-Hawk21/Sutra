@@ -50,6 +50,8 @@ def _clean_one(db, intake, version, raw, names):
     english = lang == "en"
     if not english:
         flags.append("needs_translation")
+    if "scanned" in marks:
+        flags.append("scanned")
     if raw["published_at"] is None:
         flags.append("no_publication_time")
     agency = credit(text, intake["agencies"])

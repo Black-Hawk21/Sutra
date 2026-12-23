@@ -76,9 +76,10 @@ class Database:
         and never edit one that has been applied."""
         if files is None:
             files = ["schema.sql", "schema_text.sql", "schema_additions.sql",
-                     "schema_phase2.sql", "schema_phase3.sql"]
+                     "schema_phase2.sql", "schema_phase3.sql", "schema_phase4.sql"]
             if self.postgres:
-                files += ["postgres_guards.sql", "postgres_guards_phase2.sql"]
+                files += ["postgres_guards.sql", "postgres_guards_phase2.sql",
+                          "postgres_guards_phase4.sql"]
         self.query("CREATE TABLE IF NOT EXISTS schema_applied "
                    "(name TEXT PRIMARY KEY, sha256 TEXT NOT NULL)")
         done = {r["name"]: r["sha256"] for r in self.query("SELECT * FROM schema_applied")}
