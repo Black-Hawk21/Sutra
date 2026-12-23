@@ -2,6 +2,26 @@
 
 Choices made where the paper is silent. Newest first.
 
+## First run of the claim reader with the real model, 23 December 2026
+
+**Gemini 3.5 Flash-Lite got 11 of 13 checks right.** No claim had an invented quote. Its replies are kept in `tests/fixtures/gemini_claims_2026_12_23.json` and run as a test, so every later change is tried on what a real model says.
+
+**The checks were too kind.** Reading the replies showed two more mistakes behind checks that said "right". Rs 500 crore that had been repaid was stored as the size of the debt, and the 12% that analysts had expected was not used, because the model left the quarter out. Both are checks of their own now.
+
+**What a sentence leaves out is taken from the one before it.** A text says "in the September quarter" or "vehicles" once. The model often answered "no period" or "other" for the sentences after it. Code now carries the period and the measure forward, and marks the claim. It does this for reported facts and old expectations only, never for forecasts.
+
+**Which sales are meant is decided by the words.** "Revenue" is money. "Volumes" and "vehicles" are units. Plain "sales" of a month are units, because the monthly figures of Indian companies count vehicles or tonnes. Plain "sales" of a quarter are money. So an English and a Hindi report of one figure now meet in one belief.
+
+**Money that moved is not a size.** "Repaid Rs 500 crore" and "cut by Rs 500 crore" keep only their direction.
+
+**The figure after "against" or "from" is the older one.** With "a year earlier" beside it, it is stored for that year. This is how the season of a company becomes known from one article.
+
+**Two different figures for one thing in one text move nothing.** Nobody can say which was meant.
+
+**Analysts' expectations are looked for twice.** In the second run (14 of 15 right) the model left out "Analysts had expected a rise of 12%". The surprise hangs on that number, so code now looks for such sentences too. It adds the number only when the sentence is about the past, holds one unread figure, and stands after a reported figure of the same kind. The claim is marked `found_by_code`.
+
+**"deals" is a new aspect,** for buying, selling or merging a business. The model gave nothing for "in talks to sell its plant", and no aspect on the list fitted well. The prompt (P8, version 3) also says that a rumour is a claim. In the second run the rumour was found.
+
 ## Phase 4, 23 December 2026
 
 **The AI points, code reads.** The model picks an aspect and a measure from fixed lists and points at the words of the number, the period and the speaker. Code finds each of them in the text, reads the number and the period, and decides the sign from the words. If the model says "up" and the quote says only "fell", the claim is dropped.

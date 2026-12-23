@@ -25,6 +25,7 @@ WHY = {
     "EXPECTATION_QUOTED_WITH_THE_RESULT": "an expectation printed beside the result (rule TXT-5)",
     "PERIOD_UNCLEAR": "the text does not say which period",
     "ORIGIN_ALREADY_USED": "another claim of the same origin was used",
+    "TWO_FIGURES": "the text gives two different figures for this, so neither is used",
     "SAID_BEFORE": "the same speaker said the same before",
     "SOURCE_UNPROVEN": "the source has no record yet, or is not listed",
     "SETS_EXPECTATION": "this is now what is expected. The result will be compared with it",

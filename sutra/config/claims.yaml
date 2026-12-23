@@ -2,7 +2,7 @@
 # Checked against schemas/claims.schema.json. The paper gives the list of aspects and
 # the scale of levels. The other numbers are starting values, to be fitted later.
 
-# What a claim can be about. "profit" and "shares" are added to the paper's list.
+# What a claim can be about. "profit", "deals" and "shares" are added to the paper's list.
 # period: no   a statement stays true until the next one, so it needs no quarter
 # belief: no   kept for the crowd measures of phase 8, never used as a belief
 aspects:
@@ -18,6 +18,7 @@ aspects:
   guidance:              {means: "the company raised, cut or withdrew its own forecast, and the text gives no number. With a number, use the aspect that the number is about"}
   product:               {means: "a launch, recall, quality or safety of a product", period: false}
   management:            {means: "senior people, governance, auditors, fraud", period: false}
+  deals:                 {means: "buying, selling or merging a business, a plant or a stake, joint ventures", period: false}
   regulation and legal:  {means: "a rule, licence, court case, raid or penalty that touches the company", period: false}
   shares:                {means: "a view of the share itself, such as buy, sell, cheap, a price target", period: false, belief: false}
 

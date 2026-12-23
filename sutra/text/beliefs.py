@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from .. import clock
 from ..core.text_core import belief_update, source_noise
-from .claims import ANY, BESIDE
+from .claims import ANY, BESIDE, TORN
 from .lists import GROWTH, LEVEL, OFFICIAL, POINTS, unit_of
 from .periods import ends, following, shift, starts
 from .sources import record
@@ -166,6 +166,8 @@ class Ledger:
             return Effect("none", "EXPECTATION_QUOTED_WITH_THE_RESULT")     # TXT-5
         if claim.period is None:
             return Effect("none", "PERIOD_UNCLEAR")
+        if TORN in claim.marks:
+            return Effect("none", "TWO_FIGURES")
         return None
 
     def _used(self, claim, doc, key):

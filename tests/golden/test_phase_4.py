@@ -7,7 +7,7 @@ import pytest
 from conftest import COMPANIES, ist
 from desk import MOTORS, Desk
 from scipy.stats import spearmanr
-from scripted import CLAIMS, ClaimReader, claim
+from scripted import CLAIMS, ClaimReader, claim, gemini_claims
 
 from sutra import try_claims
 from sutra.core.text_core import reliability, revise, source_noise
@@ -28,8 +28,26 @@ def test_all_the_sample_checks_pass(db, config, book, lists):
     intake, version = try_claims.prepare(db)
     result = run_claims(db, intake, config, book, lists, version, Client(db, config), ClaimReader(),
                         try_claims.END, now=lambda: try_claims.END)
-    checks = list(try_claims.judge(db, version, result))
-    assert len(checks) == 13 and [c for c in checks if not c[1]] == []
+    checks = list(try_claims.judge(db, version, result, lists))
+    assert len(checks) == 15 and [c for c in checks if not c[1]] == []
+
+
+@pytest.mark.parametrize("run, missing", [
+    # First run: two checks failed, and two passed although the figures were wrong. The model
+    # gave nothing for the rumour, and code cannot help that. The other text came later.
+    ("gemini_claims_2026_12_23.json", {"the rumour is held apart",
+                                       "Rs 640 crore is this year's figure and Rs 580 crore last year's"}),
+    # Second run: the model left out what analysts had expected. Now code finds it.
+    ("gemini_claims_2026_12_23_second.json", set())])
+def test_what_the_real_model_said(db, config, book, lists, run, missing):
+    """Gemini's own replies of 23 December 2026."""
+    from sutra.llm import Client
+    from sutra.text.run import run_claims
+    intake, version = try_claims.prepare(db)
+    result = run_claims(db, intake, config, book, lists, version, Client(db, config), ClaimReader(gemini_claims(run)),
+                        try_claims.END, now=lambda: try_claims.END)
+    wrong = {what for what, good, _ in try_claims.judge(db, version, result, lists) if not good}
+    assert wrong == missing
 
 
 def test_the_sample_checks_survive_a_less_careful_reader(book, lists, config, tmp_path, capsys):
@@ -55,13 +73,13 @@ def test_the_sample_checks_survive_a_less_careful_reader(book, lists, config, tm
 def test_the_live_check_says_what_went_wrong(monkeypatch, tmp_path, capsys, book, lists, config):
     monkeypatch.chdir(tmp_path)
     assert try_claims.main(ClaimReader(), book, config, lists)
-    assert "13 of 13 right" in capsys.readouterr().out
+    assert "15 of 15 right" in capsys.readouterr().out
     page = (tmp_path / "try-claims.txt").read_text(encoding="utf-8")
     assert "expected +12%" in page and "=== scripted-reader: Example Motors beats forecasts" in page
     wrong = {**CLAIMS, "to close at Rs 812": [claim("rose 4% on Tuesday", "shares", 1)]}
     assert not try_claims.main(ClaimReader(wrong), book, config, lists)
     out = capsys.readouterr().out
-    assert "WRONG  a text that only repeats a share price" in out and "12 of 13 right" in out
+    assert "WRONG  a text that only repeats a share price" in out and "14 of 15 right" in out
     assert not try_claims.main(ClaimReader(fail_after=3), book, config, lists)
     assert "it stopped early" in capsys.readouterr().out
 

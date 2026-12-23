@@ -1,0 +1,388 @@
+{
+ "about": "What gemini-3.5-flash-lite really answered on 23 December 2026 about the INVENTED sample texts, by their titles. Prompt P8 version 2. It got 11 of the 13 checks of that day right.",
+ "answers": {
+  "Example Motors Limited: results for the quarter ended 30 June 2026": [
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "10%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": "the quarter ended 30 June 2026",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Revenue grew 10% from a year earlier to Rs 2,100 crore."
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "Rs 2,100 crore",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 1,
+    "period": "the quarter ended 30 June 2026",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Revenue grew 10% from a year earlier to Rs 2,100 crore."
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "margin",
+    "part": null,
+    "number": {
+     "measure": "operating margin",
+     "words": "11.0%",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 0,
+    "period": "the quarter ended 30 June 2026",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "The operating margin was 11.0%."
+   }
+  ],
+  "Example Parts Limited: outlook": [
+   {
+    "company": "company:example-parts",
+    "aspect": "guidance",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "18%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": "the September quarter",
+    "modality": "guidance",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Example Parts Limited informs the exchange that it expects its revenue to grow 18% from a year earlier in the September quarter"
+   }
+  ],
+  "Example Motors beats forecasts": [
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "15%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": "the September quarter",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Example Motors' revenue grew 15% from a year earlier in the September quarter"
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "12%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "not_stated"
+    },
+    "level": 1,
+    "period": null,
+    "modality": "forecast",
+    "basis": "fundamental",
+    "speaker": {
+     "name": null,
+     "organisation": "Analysts"
+    },
+    "expected_before": true,
+    "quote": "Analysts had expected a rise of 12%."
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "margin",
+    "part": null,
+    "number": {
+     "measure": "operating margin",
+     "words": "120 basis points",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": null,
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "The operating margin improved by 120 basis points from a year earlier"
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "margin",
+    "part": null,
+    "number": {
+     "measure": "operating margin",
+     "words": "12.2%",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 1,
+    "period": null,
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "to 12.2%"
+   }
+  ],
+  "Example Parts reports its second quarter": [
+   {
+    "company": "company:example-parts",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "15%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": "the September quarter",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Example Parts' revenue grew 15% from a year earlier in the September quarter"
+   },
+   {
+    "company": "company:example-parts",
+    "aspect": "profit",
+    "part": null,
+    "number": {
+     "measure": "net profit",
+     "words": "Rs 40 crore",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": -2,
+    "period": "the quarter",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "It reported a net loss of Rs 40 crore for the quarter"
+   }
+  ],
+  "Example Motors cuts its debt": [
+   {
+    "company": "company:example-motors",
+    "aspect": "debt and cash",
+    "part": null,
+    "number": {
+     "measure": "debt",
+     "words": "Rs 500 crore",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 2,
+    "period": null,
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": {
+     "name": "Asha Verma",
+     "organisation": "Example Motors"
+    },
+    "expected_before": false,
+    "quote": "Example Motors has repaid loans of Rs 500 crore ahead of time"
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "debt and cash",
+    "part": null,
+    "number": {
+     "measure": "debt",
+     "words": "Rs 900 crore",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 1,
+    "period": null,
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": {
+     "name": "Asha Verma",
+     "organisation": "Example Motors"
+    },
+    "expected_before": false,
+    "quote": "The debt of the company now stands at Rs 900 crore"
+   }
+  ],
+  "A festive season to remember": [
+   {
+    "company": "company:example-motors",
+    "aspect": "margin",
+    "part": null,
+    "number": {
+     "measure": "operating margin",
+     "words": "10%",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": -1,
+    "period": "the March quarter",
+    "modality": "forecast",
+    "basis": "fundamental",
+    "speaker": {
+     "name": "Ravi Kumar",
+     "organisation": "Sample Securities"
+    },
+    "expected_before": false,
+    "quote": "The operating margin of Example Motors will fall to 10% in the March quarter, because steel is getting dearer"
+   }
+  ],
+  "Example Motors Limited: sales in November 2026": [
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "units sold",
+     "words": "41,200",
+     "kind": "size",
+     "moved": null,
+     "compared_with": "not_stated"
+    },
+    "level": 1,
+    "period": "November 2026",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Example Motors Limited sold 41,200 vehicles in November 2026"
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "other",
+     "words": "6%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 1,
+    "period": "November 2026",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "up 6% from a year earlier"
+   },
+   {
+    "company": "company:example-motors",
+    "aspect": "sales",
+    "part": "SUVs",
+    "number": {
+     "measure": "other",
+     "words": "30%",
+     "kind": "change",
+     "moved": "up",
+     "compared_with": "year_ago"
+    },
+    "level": 2,
+    "period": null,
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "Sales of SUVs rose 30% from a year earlier."
+   }
+  ],
+  "Example Parts may sell a plant": [],
+  "Example Motors shares rise": [],
+  "Best news ever": [
+   {
+    "company": "company:example-motors",
+    "aspect": "orders",
+    "part": null,
+    "number": null,
+    "level": 2,
+    "period": null,
+    "modality": "joke",
+    "basis": "none",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "The Example Motors order book goes to the moon, every one of them will buy ten just for the parking lot, haha."
+   }
+  ],
+  "Example Motors": [
+   {
+    "company": "company:example-motors",
+    "aspect": "margin",
+    "part": null,
+    "number": null,
+    "level": -1,
+    "period": null,
+    "modality": "opinion",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "margin gira"
+   }
+  ],
+  "Example Parts की बिक्री घटी": [
+   {
+    "company": "company:example-parts",
+    "aspect": "sales",
+    "part": null,
+    "number": {
+     "measure": "revenue",
+     "words": "12%",
+     "kind": "change",
+     "moved": "down",
+     "compared_with": "year_ago"
+    },
+    "level": -1,
+    "period": "नवंबर",
+    "modality": "fact",
+    "basis": "fundamental",
+    "speaker": null,
+    "expected_before": false,
+    "quote": "नवंबर में उसकी बिक्री पिछले साल के मुकाबले 12% घटी।"
+   }
+  ]
+ }
+}

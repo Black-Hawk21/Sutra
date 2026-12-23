@@ -236,6 +236,26 @@ def test_a_debt_has_no_final_result(desk):
     assert desk.claims(value=6e9)[0]["effect"] == "moved"
 
 
+def test_two_different_figures_in_one_text_move_nothing(desk):
+    results(desk, "10%", JULY, "the quarter ended 30 June 2026")
+    text = "At Example Motors revenue grew 12% from a year earlier in Q2. Later on: revenue grew 15% from a year earlier in Q2."
+    desk.tell(text, OCTOBER, [grew("12%", "Q2"), grew("15%", "Q2")])
+    assert {c["reason"] for c in desk.claims(period=Q2)} == {"TWO_FIGURES"}
+    assert desk.belief(GROWTH, Q2).mean == 10
+
+
+def test_last_years_figure_gives_the_season(desk):
+    """"Rs 640 crore, against Rs 580 crore a year earlier" is two quarters of history."""
+    text = "The revenue of Example Motors was Rs 640 crore in the June quarter, against Rs 580 crore a year earlier."
+    desk.tell(text, AUGUST, [
+        claim("was Rs 640 crore in the June quarter", "sales", 1, "Rs 640 crore", measure="revenue", period="the June quarter"),
+        claim("against Rs 580 crore a year earlier", "sales", 0, "Rs 580 crore", measure="revenue", period="a year earlier")])
+    assert desk.belief("revenue, INR", "FY2026-Q1").mean == 5.8e9
+    desk.tell("Example Motors sells cars.", OCTOBER)
+    assert desk.belief("revenue, INR", Q2).mean == 6.4e9                  # no season known for that quarter yet
+    assert desk.belief("revenue, INR", "FY2028-Q1").mean == pytest.approx(6.4e9 * 640 / 580)    # and for this one it is
+
+
 def test_analysts_replace_guidance_and_past_figures(desk):
     """Section 8.4: consensus first, then guidance, then the trend. Never an average."""
     results(desk, "10%", JULY, "the quarter ended 30 June 2026")

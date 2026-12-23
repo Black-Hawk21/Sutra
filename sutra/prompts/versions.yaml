@@ -8,7 +8,7 @@ p4_judge: {version: 1, sha256: c362c5485dec761f1a2d9310607d0a76fa0d82ceffddc3497
 p5_critic: {version: 2, sha256: 1d7fb6a34e1cf68a8fc13542c89817a8efda7c7d3d0611d91dfe06364573f2e4}
 p6_params: {version: 2, sha256: 8cbc0c8b32f1b21b2fabc80369a3c7eac9b421b8cd460b7d6f0863701d38915e}
 p7_awareness: {version: 1, sha256: 5b904339e639510c4aeb44e4c187751677cc8fcaf3c832d349e3d7d9fa59c03e}
-p8_claims: {version: 2, sha256: 3b37e6dbc5ee37693af162418659264a907b984e1c63415613a5e0f0413b7086}
+p8_claims: {version: 3, sha256: e844dedc9da098fde36fb754a1b4df6b15d425c16cba5b7f5de162582f320ea1}
 p9_longform: {version: 1, sha256: 51dd82ee309b4211d6ec9c3730c13b4d96fea4fd506917c951ee42fa3c27f507}
 p10_filing_change: {version: 1, sha256: 2b6085773725146534718e65482d91e2d78c0a62486ee4de9f8befee6e8e98c8}
 p11_narrative: {version: 2, sha256: 53f97e4b8dad3b3662d4d10152f84d05ec85d40fe16b1a060cff46d611dbb809}

@@ -236,3 +236,19 @@ def test_a_summary_may_not_be_used_as_evidence(world):
     world.add("Example… [+900 chars]", 0, title="T", description="A longer summary of the story.")
     world.add(STORY[0], 1)
     assert [d["evidence_allowed"] for d in world.docs()] == [False, True]
+
+
+@pytest.mark.parametrize("text, figures", [
+    ("fell from Rs 1,400 crore to Rs 900 crore", [("Rs 1,400 crore", 1.4e10, "INR"), ("Rs 900 crore", 9e9, "INR")]),
+    ("rose from 10 to 12 crore", [("10", 1e8, "number"), ("12 crore", 1.2e8, "number")]),
+    ("raised from 12 to 14%", [("12", 12, "percent"), ("14%", 14, "percent")]),
+    ("raised from 5% to 12%", [("5%", 5, "percent"), ("12%", 12, "percent")])])
+def test_CLN_2_from_one_figure_to_another_is_not_a_range(text, figures):
+    got = quantities(text)
+    assert [(q.words, q.low, q.unit) for q in got] == figures and all(q.low == q.high for q in got)
+    assert all(text[q.start:].startswith(q.words) for q in got)
+
+
+def test_CLN_2_a_range_is_still_a_range():
+    q, = quantities("a growth of 12 to 14%")
+    assert (q.low, q.high) == (12, 14)

@@ -20,6 +20,8 @@ NOVEMBER = date(2026, 11, 5)
     ("last quarter", "FY2027-Q2"), ("next year", "FY2028"), ("the previous financial year", "FY2026"),
     ("this fiscal", "FY2027"), ("2026", "CY2026"),
     ("सितंबर तिमाही", "FY2027-Q2"), ("पिछली तिमाही", "FY2027-Q2"), ("इस साल", "FY2027"),
+    ("the half year", "FY2027-H1"), ("six months ended September", "FY2027-H1"), ("half-year", "FY2027-H1"),
+    ("the full year", "FY2027"), ("last two years", None), ("the next model year", None), ("the next three years", None), ("the past few quarters", None),
     # Not clear, so nothing is guessed: is it the calendar or the financial year?
     ("Q1 2026", None), ("the festive season", None), ("a year earlier", None), ("recently", None),
     ("2026-28", None), ("1,200 crore", None)])

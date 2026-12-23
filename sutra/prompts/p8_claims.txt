@@ -5,7 +5,9 @@ Do not use what you know. The document was published on {published}.
 Companies, with the names the document uses for each and its products:
 {companies}
 
-One claim = one statement about one aspect of one company. Aspects:
+One claim = one statement about one aspect of one company. Return claims without a
+number too, such as "demand is picking up". A rumour or an unconfirmed report is
+also a claim. A joke about a company is one as well. Aspects:
 {aspect_list}
 
 For each claim return:
@@ -15,11 +17,14 @@ For each claim return:
   segment, one country or exports, name that part in a few words. null when it is
   about the whole company.
 - number: null when the claim has no number. Otherwise:
-  - measure: what the number is about, from the list below, or "other".
+  - measure: what the number is about, from the list below. When the quote only says
+    "up 6%", look at what the sentences before it are about. "other" only if no
+    measure fits.
   - words: the number exactly as it stands in the quote, with its unit, such as
     "Rs 1,200 crore" or "15%". Do not convert or calculate.
-  - kind: "size" for how big it is (a profit of Rs 1,200 crore, a margin of 11%).
-    "change" for how much it moved (profit rose 12%, margin up 120 basis points).
+  - kind: "size" for how big it is now (a profit of Rs 1,200 crore, a margin of 11%).
+    "change" for how much it moved (profit rose 12%, margin up 120 basis points,
+    a loan of Rs 70 crore was repaid).
   - moved: "up" or "down" for a change, else null.
   - compared_with: "year_ago", "previous_period" or "not_stated".
   One number per claim. "Profit rose 12% to Rs 1,200 crore" is two claims.
@@ -27,8 +32,8 @@ For each claim return:
   company's BUSINESS, not whether the share price will rise.
 {rubric}
 - period: the words that say which time the claim is about, such as "the September
-  quarter" or "FY27". They may stand elsewhere in the document. null if it does
-  not say.
+  quarter" or "FY27". Often only an earlier sentence or the headline has them. Then
+  give the words from there. null only if the whole document does not say.
 - modality: "fact": it happened or was reported. "guidance": the company's own
   forecast. "forecast": anybody else's. "opinion": a judgement. "rumour": from
   unnamed sources, or marked as unconfirmed. "joke": sarcasm, memes, wordplay.

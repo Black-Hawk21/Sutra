@@ -40,6 +40,9 @@ QUANTITY = re.compile(
     rf"|\s*(?P<after>{_any(_AFTER)})(?![{LETTER}]))?", re.IGNORECASE)
 
 
+FROM = re.compile(r"\bfrom\s*$", re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class Quantity:
     words: str                 # exactly as written
@@ -59,6 +62,9 @@ def quantities(text):
     """Every number in the text. "Rs 1.2 lakh crore" is 1.2 x 1e5 x 1e7."""
     found = []
     for m in QUANTITY.finditer(ascii_digits(text)):      # same length as the original
+        if m["high"] and FROM.search(text[:m.start()]) and "to" in m[0].lower():
+            found += _two(text, m)                       # "from Rs 1,400 crore to Rs 900 crore"
+            continue
         low, high = _value(m["low"]), _value(m["high"]) if m["high"] else None
         scale_low, scale_high = _scale(m["scale_low"]), _scale(m["scale_high"])
         if high is None:
@@ -77,6 +83,19 @@ def quantities(text):
         found.append(Quantity(text[m.start():m.end()].strip(), m.start() + len(m[0]) - len(m[0].lstrip()),
                               low, high, unit))
     return found
+
+
+def _two(text, m):
+    """A move from one figure to another is two figures and not a range."""
+    split = m.end("scale_low") if m["scale_low"] else m.end("low")
+    second = split + re.match(r"\s*(?:-|–|to)\s*", text[split:], re.IGNORECASE).end()
+    unit = quantities(text[second:m.end()])[0].unit
+    unit = _CURRENCY.get((m["before"] or "").lower(), unit)
+    first = _value(m["low"]) * (_scale(m["scale_low"]) if m["scale_low"] else _scale(m["scale_high"]))
+    last = _value(m["high"]) * _scale(m["scale_high"])
+    begin = m.start() + len(m[0]) - len(m[0].lstrip())
+    return [Quantity(text[begin:split].strip(), begin, first, first, unit),
+            Quantity(text[second:m.end()].strip(), second, last, last, unit)]
 
 
 def _value(digits):

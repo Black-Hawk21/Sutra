@@ -106,7 +106,7 @@ python -m sutra events --labels judge.csv
 
 ## Claims and beliefs
 
-A claim is one statement about one side of one company: "revenue grew 15%", said by whom, for which quarter. The system writes down what was expected before it reads a text. So the same words can be good news for one company and bad news for another. See it on thirteen sample texts:
+A claim is one statement about one side of one company: "revenue grew 15%", said by whom, for which quarter. The system writes down what was expected before it reads a text. So the same words can be good news for one company and bad news for another. See it on fourteen sample texts:
 
 ```
 python -m sutra try-claims

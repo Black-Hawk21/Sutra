@@ -1,6 +1,7 @@
 """Stands in for the model on the sample texts. The answers were written by hand to
 be what a careful reader would say. No model was called."""
 import json
+from pathlib import Path
 
 from sutra.llm import Completion
 
@@ -153,6 +154,11 @@ CLAIMS = {                       # part of the text: the claims in it
     "Parts Limited informs": [
         claim("it expects its revenue to grow 18% from a year earlier", "sales", 1, "18%", "change", "up",
               measure="revenue", period="the September quarter", modality="guidance", company=PARTS)],
+    "sells brake parts": [
+        claim("was Rs 640 crore in the June quarter", "sales", 1, "Rs 640 crore", measure="revenue",
+              period="the June quarter", company=PARTS),
+        claim("against Rs 580 crore a year earlier", "sales", 0, "Rs 580 crore", measure="revenue",
+              period="a year earlier", company=PARTS)],
     "the carmaker said on Wednesday": [
         claim("revenue grew 15% from a year earlier in the September quarter", "sales", 1, "15%", "change", "up",
               measure="revenue", period="the September quarter", speaker=(None, "the carmaker")),
@@ -215,3 +221,11 @@ class ClaimReader(Reader):
         allowed = schema["properties"]["claims"]["items"]["properties"]["company"]["enum"]
         found = [c for part, claims in self.claims.items() if part in data for c in claims if c["company"] in allowed]
         return Completion(json.dumps({"claims": found}, ensure_ascii=False), 100, 50)
+
+
+def gemini_claims(run="gemini_claims_2026_12_23.json"):
+    """What the real model answered about the sample texts, by the start of each text."""
+    here = Path(__file__).parent
+    texts = json.loads((here.parent / "examples/claims/texts.json").read_text(encoding="utf-8"))
+    said = json.loads((here / "fixtures" / run).read_text(encoding="utf-8"))["answers"]
+    return {t["body"][:60]: said[t["title"]] for t in texts if t["title"] in said}

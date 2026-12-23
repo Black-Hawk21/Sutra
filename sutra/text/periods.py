@@ -92,6 +92,10 @@ def read_period(words, published, ahead=False):
         n = int(half[1] or ORDER[half[2]])
         return f"FY{fy}-H{n}" if fy else _nearest(
             [f"FY{y}-H{n}" for y in _years(published)], published, ahead)
+    if re.search(r"\bhalf[ -]?year(?:ly)?\b|\bsix[ -]months?\b", text):
+        halves = [f"FY{y}-H{n}" for y in ([fy] if fy else _years(published)) for n in (1, 2)]
+        done = [h for h in halves if ends(h) <= published]
+        return _nearest(halves, published, True) if ahead and not fy else done[-1] if done else None
     quarter = re.search(rf"\bq([1-4])\b|\bq([1-4])(?=fy)|\b([1-4])q|(?:\b|^)({'|'.join(ORDER)}) {QUARTER}", text)
     # "last quarter" is the one before this one, not the fourth.
     if quarter and not (quarter[4] == "last" and not fy):
@@ -117,7 +121,8 @@ def read_period(words, published, ahead=False):
             [f"{y}-{m:02d}" for y in _years(published)], published, ahead)
     words = "|".join(sorted(NOW, key=len, reverse=True))
     text = re.sub(rf"\bthe (?=(?:{words})\b)", "", text)          # "the previous year"
-    when = re.search(rf"\b({words})\s+(?:\w+ )?({QUARTER}|month|महीने|{YEAR})", text)
+    when = re.search(rf"\b({words})\s+(?:(?:full|whole|entire) )?({QUARTER}|month|महीने|{YEAR})"
+                     rf"(?![{LETTER}])", text)
     if when:
         return _relative(NOW[when[1]], when[1], when[2], published, ahead)
     year = re.fullmatch(r"(?:in |during |calendar year |cy)?(20\d\d)", text)

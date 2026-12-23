@@ -38,7 +38,7 @@ Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as
 - [x] Claims, belief ledger, base rates, source records, for news and filings (TXT-1 to TXT-6, TXT-9, TXT-10)
 - [x] G11, G12, G14 and G16 pass with answers written by hand
 - [x] The ladder of baselines runs, on an invented market (`python -m sutra ladder --demo`)
-- [ ] `python -m sutra try-claims` is right with the real model
+- [x] `python -m sutra try-claims` is right on what the real model answered (23 December 2026). It gave 14 of 15 by itself, and code now adds the last one
 - [ ] The ladder has run on real prices. It needs about 260 company-days, and 210 trading days of prices before the first one
 - [ ] FinBERT and the AI score have run on real texts. FinBERT has only been tested with a stand-in
 - [ ] A person agrees with 270 out of 300 real claims

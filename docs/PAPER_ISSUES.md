@@ -60,6 +60,8 @@ Issue 4 changes a formula in the paper. The owner confirmed it on 23 December 20
 | 35 | The noise of a claim uses one record. | An unknown site could invent a quote from a trusted bank. | A quoted claim uses the records of the speaker and of the publisher. |
 | 36 | Empty cells in the phase 3 judging sheet held a stray apostrophe. (Our own fault.) | A sheet that was only partly filled in was refused. | Fixed, and old sheets can be read. |
 | 37 | Rule TXT-5 counts only expectations stored before the result is read. The paper gets them from a licensed feed, which we do not have. | Most results would be compared with past figures only, and not with what the market expected. | Expectations printed beside the result are used, by the owner's decision, and counted separately. |
+| 38 | The list of aspects has no place for mergers, stake sales and the sale of a plant. (Found with the real model.) | Such news gives no claim. | "deals" is added. |
+| 39 | "From Rs 1,400 crore to Rs 900 crore" was read as a range. (Our own fault, from phase 2.) | A fall in debt became one figure in the middle. | It is two figures. |
 
 ## Still open
 
