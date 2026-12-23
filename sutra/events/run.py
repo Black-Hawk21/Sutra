@@ -5,7 +5,7 @@ import json
 from dataclasses import dataclass, field
 
 from .. import clock
-from ..clean.entities import OTHER, Names, active_edges
+from ..clean.entities import OTHER, Names, makers_of
 from ..clean.run import documents
 from ..connectors.text import tier_of
 from ..llm import InvalidReply, ModelError
@@ -58,7 +58,7 @@ def run_events(db, intake, config, book, version, client, model, as_of, limit=No
         return result
     limit = book.reading["texts_per_run"] if limit is None else limit
     names = Names(db, as_of)
-    makers = {e["dst"]: e["src"] for e in active_edges(db, as_of, rels=("MAKES",))}
+    makers = makers_of(db, as_of)
     reader = f"{model.model}, {PROMPT} v{template(PROMPT)[2]}"
     readings, done = [], 0
     for doc in sorted(waiting, key=lambda d: (TIER_ORDER[d["source_tier"]], d["available_at"],

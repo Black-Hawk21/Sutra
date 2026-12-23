@@ -63,6 +63,16 @@ Issue 4 changes a formula in the paper. The owner confirmed it on 23 December 20
 | 38 | The list of aspects has no place for mergers, stake sales and the sale of a plant. (Found with the real model.) | Such news gives no claim. | "deals" is added. |
 | 39 | "From Rs 1,400 crore to Rs 900 crore" was read as a range. (Our own fault, from phase 2.) | A fall in debt became one figure in the middle. | It is two figures. |
 
+## Fixed in phase 5
+
+| # | Fault | Effect | Fix |
+|---|---|---|---|
+| 40 | `edge.strength` has no date. (Open since phase 1.) | A new number changed in place would rewrite the past, like issue 9. | Each number is a row of its own. |
+| 41 | An idea has no evidence, and `edge` has no date for when it was thought of. | An idea of today would be on the map of last year. | `edge_made` holds the date, the model and the reason. |
+| 42 | The card has places, and Table 14 has no relation for them. | "India 88%" could not become a link. | SELLS_IN and HAS_PLANT_IN are added. |
+| 43 | REQUIRES has one sign. | A rule that makes airbags compulsory is good for airbags and a cost for the car maker. | The sign depends on what stands at the other end. |
+| 44 | The daily reload of `companies.yaml` closed every link that the file does not have. (Our own fault, from phase 2. No other links existed then.) | It would have closed what was read in texts. | It closes only its own. |
+
 ## Still open
 
 These belong to later phases. Settle each one when its phase starts.
@@ -70,6 +80,8 @@ These belong to later phases. Settle each one when its phase starts.
 | Phase | Question |
 |---|---|
 | any | The licence note of the `json` feed speaks of private use, and a free key lets Google use what it is sent. The owner switched it on for testing with no private data (23 December 2026). Look again before a paid news source is added. |
+| 6 | A rule on a product reaches its maker in two steps: tax on SUVs, SUVs, maker. The card shows only what acts on the company itself. |
+| 6 | Two different safety norms get one node, "safety norm", when the text gives no other name. |
 | 6 | Text in other languages is read for events in its own language. The search for evidence will need a translation. |
 | 6 | Rewritten copies that credit nobody still count as independent. The paper finds them with embeddings, and no embedding model has been chosen. Until then, two such news texts could pass the evidence rule. |
 | 9 | The message example uses the stage `published`. Our name for it is `reported`. |
@@ -77,8 +89,7 @@ These belong to later phases. Settle each one when its phase starts.
 | 8 | A growth rate and a sum of money about the same sales are two beliefs. Last year's figure would join them. |
 | 8 | A rumour is held apart, and nothing yet marks it as confirmed or denied when it has no number. |
 | 8 | Long filings are read up to 3,000 words. The rest needs the section reader for filings. |
-| 5 | `edge.strength` has no date. Changing it in place would leak like issue 9. Write a new edge instead. |
-| 5 | The message example uses the relation `SOLD_BY`, which is not in Table 14. |
+| 9 | The message example uses the relation `SOLD_BY`, which is not in Table 14. |
 | 6 | The paper wants two model families to judge evidence apart. Both jobs are Gemini for now. Agreement between them must not count as independent until one is changed. |
 | 6 | The judge sees a passage without its date. "Expected to bid" was read by Gemini as contradicting "has won", which is fair on the day but wrong evidence later. A text from before an event must not count against it. |
 | 6 | In `combine_chains`, a new chain that shares edges with two separate chains lowers the total, for example from 0.70 to 0.50. More support should not reduce confidence. |

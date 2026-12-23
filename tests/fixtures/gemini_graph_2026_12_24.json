@@ -1,0 +1,512 @@
+{
+ "note": "What gemini-3.5-flash-lite answered on 24 December 2026, prompts p3 v2 and p14 v1. Sample texts only.",
+ "answers": {
+  "p3_card": {
+   "Example Motors Limited: annual report 2025-26": {
+    "lines": [
+     {
+      "field": "product",
+      "name": "SUVs",
+      "share": "62%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "In the year ended 31 March 2026, SUVs brought in 62% of revenue"
+     },
+     {
+      "field": "product",
+      "name": "tractors",
+      "share": "24%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "tractors 24% of revenue"
+     },
+     {
+      "field": "product",
+      "name": "vehicle parts",
+      "share": "14%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "vehicle parts 14% of revenue."
+     },
+     {
+      "field": "customer",
+      "name": "Retail customers",
+      "share": "71%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "Retail customers bought 71% of what we sold by value."
+     },
+     {
+      "field": "customer",
+      "name": "Fleet operators and government departments",
+      "share": "6%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "Fleet operators and government departments together took 6%."
+     },
+     {
+      "field": "place",
+      "name": "Exports",
+      "share": "9%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "Exports made up 9% of sales, most of them to South Africa."
+     },
+     {
+      "field": "input",
+      "name": "Steel",
+      "share": "11%",
+      "share_of": "costs",
+      "relation": null,
+      "quote": "Steel made up 11% of total cost"
+     },
+     {
+      "field": "input",
+      "name": "aluminium",
+      "share": "4%",
+      "share_of": "costs",
+      "relation": null,
+      "quote": "aluminium 4% of total cost"
+     },
+     {
+      "field": "input",
+      "name": "battery cells",
+      "share": "3%",
+      "share_of": "costs",
+      "relation": null,
+      "quote": "battery cells 3% of total cost."
+     },
+     {
+      "field": "input",
+      "name": "natural rubber",
+      "share": null,
+      "share_of": "costs",
+      "relation": null,
+      "quote": "We also buy natural rubber for tyres and seals."
+     },
+     {
+      "field": "plant",
+      "name": "plant in Example Nagar",
+      "share": null,
+      "share_of": "output",
+      "relation": null,
+      "quote": "All our SUVs come from the plant in Example Nagar."
+     },
+     {
+      "field": "plant",
+      "name": "Maharashtra",
+      "share": null,
+      "share_of": "output",
+      "relation": null,
+      "quote": "The second plant, in Maharashtra, makes tractors."
+     },
+     {
+      "field": "price",
+      "name": "our vehicles",
+      "share": "Rs 13.1 lakh",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "The average selling price of our vehicles was Rs 13.1 lakh."
+     },
+     {
+      "field": "margin",
+      "name": "our vehicles",
+      "share": "14% to 22%",
+      "share_of": "sales",
+      "relation": null,
+      "quote": "The contribution margin of our vehicles ranged from 14% to 22%, depending on the model."
+     },
+     {
+      "field": "rule",
+      "name": "goods and services tax",
+      "share": null,
+      "share_of": "other",
+      "relation": "TAXES",
+      "quote": "The government taxes SUVs under the goods and services tax, which adds to the price our customers pay."
+     },
+     {
+      "field": "rule",
+      "name": "Emission norms",
+      "share": null,
+      "share_of": "other",
+      "relation": "RESTRICTS",
+      "quote": "Emission norms limit what our diesel engines may give off, and we spent more to meet them."
+     },
+     {
+      "field": "risk",
+      "name": "A long rise in fuel prices",
+      "share": null,
+      "share_of": "other",
+      "relation": null,
+      "quote": "A long rise in fuel prices is a risk to our sales."
+     },
+     {
+      "field": "risk",
+      "name": "A weak monsoon",
+      "share": null,
+      "share_of": "other",
+      "relation": null,
+      "quote": "A weak monsoon would hurt the demand for tractors."
+     }
+    ],
+    "outside_changes": [
+     {
+      "change": "higher SUV demand",
+      "line": 1,
+      "pushes": "up"
+     },
+     {
+      "change": "higher tractor demand",
+      "line": 2,
+      "pushes": "up"
+     },
+     {
+      "change": "higher parts demand",
+      "line": 3,
+      "pushes": "up"
+     },
+     {
+      "change": "stronger retail buying",
+      "line": 4,
+      "pushes": "up"
+     },
+     {
+      "change": "higher fleet demand",
+      "line": 5,
+      "pushes": "up"
+     },
+     {
+      "change": "stronger exports",
+      "line": 6,
+      "pushes": "up"
+     },
+     {
+      "change": "dearer steel",
+      "line": 7,
+      "pushes": "up"
+     },
+     {
+      "change": "dearer aluminium",
+      "line": 8,
+      "pushes": "up"
+     },
+     {
+      "change": "dearer battery cells",
+      "line": 9,
+      "pushes": "up"
+     },
+     {
+      "change": "dearer natural rubber",
+      "line": 10,
+      "pushes": "up"
+     }
+    ]
+   }
+  },
+  "p14_links": {
+   "Six airbags to be compulsory": {
+    "links": [
+     {
+      "src": {
+       "name": "road ministry",
+       "kind": "body"
+      },
+      "rel": "REQUIRES",
+      "dst": {
+       "name": "six airbags",
+       "kind": "product"
+      },
+      "number": null,
+      "holds": "planned",
+      "more": null,
+      "quote": "The road ministry today notified a new safety norm. The safety norm makes six airbags compulsory in every new SUV from 1 October."
+     },
+     {
+      "src": {
+       "name": "Makers",
+       "kind": "company"
+      },
+      "rel": "MAKES",
+      "dst": {
+       "name": "six airbags",
+       "kind": "product"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "Makers must fit them at the factory."
+     }
+    ]
+   },
+   "Example Motors Limited: change of material": {
+    "links": [
+     {
+      "src": {
+       "name": "Example Motors Limited",
+       "kind": "company"
+      },
+      "rel": "USES_INPUT",
+      "dst": {
+       "name": "natural rubber",
+       "kind": "input"
+      },
+      "number": null,
+      "holds": "ended",
+      "more": null,
+      "quote": "Example Motors Limited informs the exchange that it no longer uses natural rubber in its vehicles."
+     },
+     {
+      "src": {
+       "name": "manufactured compound",
+       "kind": "input"
+      },
+      "rel": "SUBSTITUTES",
+      "dst": {
+       "name": "natural rubber",
+       "kind": "input"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "A manufactured compound replaces it."
+     }
+    ]
+   },
+   "Vehicles in the 2024 affidavits": {
+    "links": [
+     {
+      "src": {
+       "name": "members of the Lok Sabha",
+       "kind": "group"
+      },
+      "rel": "OWNS",
+      "dst": {
+       "name": "Toyota Innova",
+       "kind": "product"
+      },
+      "number": {
+       "words": "132",
+       "out_of": "538",
+       "means": "members"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "132 of 538 members of the Lok Sabha declared that they own a Toyota Innova."
+     },
+     {
+      "src": {
+       "name": "members of the Lok Sabha",
+       "kind": "group"
+      },
+      "rel": "OWNS",
+      "dst": {
+       "name": "Toyota Fortuner",
+       "kind": "product"
+      },
+      "number": {
+       "words": "71",
+       "out_of": "538",
+       "means": "members"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "71 of 538 members of the Lok Sabha own a Toyota Fortuner"
+     },
+     {
+      "src": {
+       "name": "members of the Lok Sabha",
+       "kind": "group"
+      },
+      "rel": "OWNS",
+      "dst": {
+       "name": "Mahindra Scorpio",
+       "kind": "product"
+      },
+      "number": {
+       "words": "65",
+       "out_of": "538",
+       "means": "members"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "65 of 538 members of the Lok Sabha own a Mahindra Scorpio."
+     }
+    ]
+   },
+   "The firm behind the brakes": {
+    "links": [
+     {
+      "src": {
+       "name": "Example Parts",
+       "kind": "company"
+      },
+      "rel": "SUPPLIES",
+      "dst": {
+       "name": "Example Motors",
+       "kind": "company"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "Example Parts supplies brake systems to Example Motors"
+     },
+     {
+      "src": {
+       "name": "Example Parts",
+       "kind": "company"
+      },
+      "rel": "MAKES",
+      "dst": {
+       "name": "brake systems",
+       "kind": "product"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "Example Parts supplies brake systems to Example Motors"
+     }
+    ]
+   },
+   "A day with the head of purchasing": {
+    "links": [
+     {
+      "src": {
+       "name": "Example Parts",
+       "kind": "company"
+      },
+      "rel": "SUPPLIES",
+      "dst": {
+       "name": "Example Motors",
+       "kind": "company"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "Example Parts supplies Example Motors with brakes for every model"
+     }
+    ]
+   },
+   "Two shares, one path": {
+    "links": []
+   },
+   "What MPs drive": {
+    "links": [
+     {
+      "src": {
+       "name": "MPs",
+       "kind": "group"
+      },
+      "rel": "OWNS",
+      "dst": {
+       "name": "Toyota Fortuner",
+       "kind": "product"
+      },
+      "number": {
+       "words": "71",
+       "out_of": "538",
+       "means": "members"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "Only 71 of 538 MPs own a Toyota Fortuner"
+     }
+    ]
+   },
+   "Red SUVs for the assembly": {
+    "links": [
+     {
+      "src": {
+       "name": "government of Tamil Nadu",
+       "kind": "body"
+      },
+      "rel": "BUYS",
+      "dst": {
+       "name": "Mahindra Scorpio SUVs",
+       "kind": "product"
+      },
+      "number": {
+       "words": "123",
+       "out_of": null,
+       "means": "units"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "The government of Tamil Nadu bought 123 Mahindra Scorpio SUVs for Rs 15.86 crore."
+     },
+     {
+      "src": {
+       "name": "Mahindra",
+       "kind": "company"
+      },
+      "rel": "MAKES",
+      "dst": {
+       "name": "Mahindra Scorpio SUVs",
+       "kind": "product"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "The government of Tamil Nadu bought 123 Mahindra Scorpio SUVs"
+     },
+     {
+      "src": {
+       "name": "government of Tamil Nadu",
+       "kind": "body"
+      },
+      "rel": "BUYS",
+      "dst": {
+       "name": "Mahindra Scorpio SUVs",
+       "kind": "product"
+      },
+      "number": {
+       "words": "Rs 15.86 crore",
+       "out_of": null,
+       "means": "money"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "The government of Tamil Nadu bought 123 Mahindra Scorpio SUVs for Rs 15.86 crore."
+     },
+     {
+      "src": {
+       "name": "MLAs",
+       "kind": "group"
+      },
+      "rel": "SUPPLIED_WITH",
+      "dst": {
+       "name": "Mahindra Scorpio SUVs",
+       "kind": "product"
+      },
+      "number": {
+       "words": "one",
+       "out_of": null,
+       "means": "units"
+      },
+      "holds": "now",
+      "more": null,
+      "quote": "the Mahindra Scorpio SUVs were handed over to the MLAs, who were given one each."
+     }
+    ]
+   },
+   "Example Motors और स्टील": {
+    "links": [
+     {
+      "src": {
+       "name": "Example Motors",
+       "kind": "company"
+      },
+      "rel": "MAKES",
+      "dst": {
+       "name": "गाड़ियों",
+       "kind": "product"
+      },
+      "number": null,
+      "holds": "now",
+      "more": null,
+      "quote": "Example Motors अपनी गाड़ियों के लिए हर महीने स्टील खरीदती है। कंपनी ने कहा कि कच्चा माल महंगा हो रहा है।CRON_EXPR=0 0 * * *"
+     }
+    ]
+   }
+  }
+ }
+}

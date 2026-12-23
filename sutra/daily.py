@@ -6,13 +6,16 @@ from pathlib import Path
 from . import clock
 from .clean.companies import DEFAULT as COMPANIES
 from .clean.companies import load_companies
-from .clean.entities import active_edges
+from .clean.entities import makers_of
 from .clean.run import clean, documents, mentions
 from .config import load_config
 from .connectors.nse import NseIntake
 from .connectors.text import FeedOff, TextIntake
 from .events.run import Result, run_events
 from .events.stage import Book
+from .graph.nodes import Vocabulary
+from .graph.run import Result as GraphResult
+from .graph.run import run_graph
 from .llm import Client, ModelError, load_model
 from .text.lists import Lists
 from .text.run import Result as TextResult
@@ -32,12 +35,13 @@ class Report:
     checks: list = field(default_factory=list)
     events: Result = field(default_factory=Result)
     claims: TextResult = field(default_factory=TextResult)
+    graph: GraphResult = field(default_factory=GraphResult)
     notes: list = field(default_factory=list)
 
 
 def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
               companies=COMPANIES, now=clock.now, model="reader", read_limit=None, config=None,
-              book=None, lists=None):
+              book=None, lists=None, vocabulary=None):
     """model: a job in models.yaml, a model object, or None to leave the AI out."""
     db.create_schema()
     load_companies(db, companies, now)
@@ -59,7 +63,7 @@ def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
     version, report.cleaned = clean(db, intake, as_of)
     docs = documents(db, version, as_of)
     report.documents, report.origins = len(docs), len({d["origin_id"] for d in docs})
-    maker = {e["dst"]: e["src"] for e in active_edges(db, as_of, rels=("MAKES",))}
+    maker = makers_of(db, as_of)
     seen = {(m["doc_id"], maker.get(m["entity_id"], m["entity_id"]))
             for m in mentions(db, version, as_of)}
     report.companies = Counter(company for _, company in sorted(seen))
@@ -74,6 +78,7 @@ def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
     report.events = run_events(db, intake, config, book, version, client, model, as_of, read_limit, now)
     report.events.stopped = report.events.stopped or problem
     report.claims = run_claims(db, intake, config, book, lists, version, client, model, as_of, read_limit, now)
+    report.graph = run_graph(db, intake, book, vocabulary or Vocabulary(), version, client, model, as_of, read_limit, now)
     report.checks = run_checks(db, intake, version, as_of, now)
     return report
 
@@ -122,5 +127,14 @@ def show(report):
             print(f"        {amount} {words}")
     if c.stopped and c.stopped != e.stopped:
         print(f"        reading stopped: {c.stopped}")
+    g = report.graph
+    print(f"links   {g.new} new links from {g.read} texts read" + (
+        f", and {g.lines} lines from {g.cards} company reports" if g.cards else ""))
+    for amount, words in ((g.dropped, "links were dropped: the text does not show them"), (g.failed, "texts could not be read"),
+                          (g.waiting, "texts wait for the next run")):
+        if amount:
+            print(f"        {amount} {words}")
+    if g.stopped and g.stopped not in (e.stopped, c.stopped):
+        print(f"        reading stopped: {g.stopped}")
     for check in report.checks:
         print(f"{check['status']:<8}{check['name']}, {check['subject']}: {check['detail']}")

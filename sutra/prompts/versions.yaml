@@ -3,7 +3,7 @@
 # Version 1 is the text in Appendix A of the paper.
 p1_event: {version: 2, sha256: 362038f61bfba9c92500260eafefe79ee5c9c57bd564795aae21ffe0f4d65015}
 p2_propose: {version: 1, sha256: 65673af133fd7d7b45121ae78cd311049fdb61f0094b1f82a21dd46da811f6f0}
-p3_card: {version: 1, sha256: 5ed32f981eeba8cc46115656e084667a9d231c4a49c93506f14e5c480d6ad9a8}
+p3_card: {version: 2, sha256: a14909a1ff213660d6c86474b14c1a7d418628bd5b2edbaa5064d9944ce91e5d}
 p4_judge: {version: 1, sha256: c362c5485dec761f1a2d9310607d0a76fa0d82ceffddc349782508acec80b7c9}
 p5_critic: {version: 2, sha256: 1d7fb6a34e1cf68a8fc13542c89817a8efda7c7d3d0611d91dfe06364573f2e4}
 p6_params: {version: 2, sha256: 8cbc0c8b32f1b21b2fabc80369a3c7eac9b421b8cd460b7d6f0863701d38915e}
@@ -14,3 +14,5 @@ p10_filing_change: {version: 1, sha256: 2b6085773725146534718e65482d91e2d78c0a62
 p11_narrative: {version: 2, sha256: 53f97e4b8dad3b3662d4d10152f84d05ec85d40fe16b1a060cff46d611dbb809}
 p12_story: {version: 2, sha256: 127dfc8fe1cb70229bb53e2366cb7b7a287caf79db61475cb92e21dc8c0f387c}
 p13_sentiment: {version: 1, sha256: 3e064f4ba6a9c265ca5ebbaf0a4eb762ae720a18347c360d8f0a560ae14cf4c3}
+p14_links: {version: 2, sha256: 6ccc898c1782204234c0695d2ceff6c3bbbaf520eb7ad6187c707b2f97857cca}
+p15_ideas: {version: 1, sha256: 05dde27712d5349b76c469cabd66fd10dbae563aa347343f7dcbe06e1a93ec4f}

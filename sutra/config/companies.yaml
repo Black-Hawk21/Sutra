@@ -33,7 +33,7 @@ companies:
   # ---------- autos ----------
   - {id: maruti, name: Maruti Suzuki India Limited, nse: MARUTI, isin: INE585B01010, listed: 2003-07-09, sector: autos,
      also: [Maruti Suzuki, Maruti, MSIL, मारुति], brands: [Brezza, Ertiga, Fronx, WagonR, Wagon R, Dzire, Jimny, Invicto],
-     unclear_brands: [Swift, Baleno, Alto, Grand Vitara, Celerio, Ignis, Victoris]}
+     unclear_brands: [Swift, Baleno, Alto, Grand Vitara, Celerio, Ignis, Victoris], same: {WagonR: Wagon R}}
   - {id: mahindra, name: Mahindra & Mahindra Limited, nse: M&M, isin: INE101A01026, listed: 1996-01-03, sector: autos,
      also: [Mahindra & Mahindra, Mahindra and Mahindra, M&M], unclear: [Mahindra, महिंद्रा],
      brands: [XUV700, XUV 3XO, XEV 9e, Thar Roxx, Mahindra Scorpio, Mahindra Thar, Scorpio-N], unclear_brands: [Scorpio, Thar, Bolero, Marazzo, स्कॉर्पियो], same: {स्कॉर्पियो: Scorpio},
@@ -82,7 +82,7 @@ companies:
   - {id: marico, name: Marico Limited, nse: MARICO, isin: INE196A01026, listed: 1996-05-01, sector: consumer,
      also: [Marico], brands: [Saffola, Set Wet, Parachute Advansed], unclear_brands: [Parachute, Livon]}
   - {id: godrej-consumer, name: Godrej Consumer Products Limited, nse: GODREJCP, isin: INE102D01028, listed: 2001-06-20, sector: consumer,
-     also: [Godrej Consumer Products, Godrej Consumer, GCPL], brands: [Cinthol, Goodknight, Good Knight]}
+     also: [Godrej Consumer Products, Godrej Consumer, GCPL], brands: [Cinthol, Goodknight, Good Knight], same: {Goodknight: Good Knight}}
   - {id: tata-consumer, name: TATA CONSUMER PRODUCTS LIMITED, nse: TATACONSUM, isin: INE192A01025, listed: 1998-11-18, sector: consumer,
      also: [Tata Consumer Products, Tata Consumer, TCPL], brands: [Tata Tea, Tata Salt, Tetley, Tata Sampann]}
   - {id: colgate-india, name: Colgate Palmolive (India) Limited, nse: COLPAL, isin: INE259A01022, listed: 2007-12-17, sector: consumer,
@@ -134,7 +134,7 @@ companies:
 
   # ---------- defence ----------
   - {id: hal, name: Hindustan Aeronautics Limited, nse: HAL, isin: INE066F01020, listed: 2018-03-28, sector: defence,
-     also: [Hindustan Aeronautics, HAL], brands: [LCA Tejas, Tejas Mk1A, Tejas Mk-1A], unclear_brands: [Tejas, Dhruv, Prachand]}
+     also: [Hindustan Aeronautics, HAL], brands: [LCA Tejas, Tejas Mk1A, Tejas Mk-1A], unclear_brands: [Tejas, Dhruv, Prachand], same: {Tejas Mk1A: Tejas Mk-1A}}
   - {id: bel, name: Bharat Electronics Limited, nse: BEL, isin: INE263A01024, listed: 2000-07-19, sector: defence,
      also: [Bharat Electronics, BEL]}
   - {id: bdl, name: Bharat Dynamics Limited, nse: BDL, isin: INE171Z01026, listed: 2018-03-23, sector: defence,

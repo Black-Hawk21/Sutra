@@ -177,12 +177,19 @@ def listings(db, entity_id, as_of, share=1.0, seen=()):
     return found
 
 
+def makers_of(db, as_of):
+    """{product: the company that makes it}."""
+    return {e["dst"]: e["src"] for e in active_edges(db, as_of, rels=("MAKES",))}
+
+
 def active_edges(db, as_of, dst=None, rels=("MAKES", "OWNS_SHARE")):
-    """Structural links known and true at as_of."""
+    """Structural links known and true at as_of. They decide which share a brand leads
+    to, so only the owner's list and official texts count here."""
     rows = db.query(
         "SELECT DISTINCT e.edge_id, e.src, e.rel, e.dst, e.strength FROM edge e "
         "JOIN edge_evidence v ON v.edge_id = e.edge_id "
         "WHERE v.known_from <= :t AND v.stance = 'supports' "
+        "AND (v.origin_id = 'companies' OR v.tier IN ('official', 'measured')) "
         "AND e.valid_from <= CAST(:t AS DATE) "
         "AND (e.valid_to IS NULL OR e.valid_to > CAST(:t AS DATE)) "
         "AND NOT EXISTS (SELECT 1 FROM edge_closure c WHERE c.edge_id = e.edge_id "

@@ -1,0 +1,199 @@
+# FROZEN COPY for the tests. The real file is in sutra/config and is yours to edit.
+# The map of links: which kinds of things exist, how they can be linked, and the names
+# of things that turn up often. Checked against schemas/graph.schema.json. Edit freely.
+
+# product and input are one family: steel is a product of one company and an input of another.
+kinds:
+  company:    "a business, listed or not"
+  product:    "something that is made and sold, a brand or a type of product"
+  input:      "a raw material, part, fuel or service that companies buy"
+  group:      "a group of people or offices that act alike, such as farmers or members of parliament"
+  behaviour:  "a habit of a group, such as eating out or buying online"
+  body:       "a government body, regulator or court"
+  policy:     "a law, tax, duty, scheme, standard or norm"
+  place:      "a country, state, city or region"
+  theme:      "a story that many companies share, such as defence exports"
+
+# One line per relation, read as "from RELATION to". Table 14 of the paper.
+#   sign     what happens to one end when there is MORE of the other: 1 more, -1 less.
+#            For an input it is about its price: dearer steel is bad for its buyer.
+#            For a tax or limit it is about how strict it is. 0 means the text decides.
+#   effect   which end feels it: to (the right one), from (the left one)
+#   numbers  what a number on this link can mean
+#   months   how long the newest proof stays fresh (Section 9.3). null: until it changes
+# Added to the paper's table, because its own cards need them: SELLS_IN, HAS_PLANT_IN and
+# KIND_OF. LISTED_AS is not here: the exchange's list of securities holds it.
+relations:
+  MAKES:                 {from: [company], to: [product, input], sign: 1, effect: from, numbers: [sales], months: 18, says: "makes or sells"}
+  OWNS_SHARE:            {from: [company, group, body], to: [company], sign: 1, effect: from, numbers: [owned], months: 18, says: "owns a part of"}
+  SUBSIDIARY_OF:         {from: [company], to: [company], sign: 1, effect: to, numbers: [owned], months: 18, says: "is owned by"}
+  KIND_OF:               {from: [product, input, group, place, policy], to: [product, input, group, place, policy], sign: 1, effect: to, numbers: [], months: null, says: "is a kind or a part of"}
+  SELLS_IN:              {from: [company], to: [place], sign: 1, effect: from, numbers: [sales], months: 18, says: "sells in"}
+  HAS_PLANT_IN:          {from: [company], to: [place], sign: 1, effect: from, numbers: [output], months: 36, says: "has a plant or mine in"}
+  SUPPLIES:              {from: [company], to: [company], sign: 1, effect: from, numbers: [sales, costs, units], months: 18, says: "supplies goods or services to"}
+  USES_INPUT:            {from: [company, product], to: [input, product], sign: -1, effect: from, numbers: [costs], months: 18, says: "needs, as a raw material, part or fuel,"}
+  DISTRIBUTES:           {from: [company], to: [company, product], sign: 1, effect: both, numbers: [sales], months: 18, says: "distributes or retails"}
+  COMPETES_WITH:         {from: [company, product], to: [company, product], sign: -1, effect: both, numbers: [], months: 18, says: "competes with"}
+  SUBSTITUTES:           {from: [product, input], to: [product, input], sign: -1, effect: to, numbers: [], months: 18, says: "can replace"}
+  REQUIRES:              {from: [policy, body], to: [product, input, company, group], sign: 1, sign_on_company: -1, effect: to, numbers: [], months: null, says: "makes it compulsory to have or do"}
+  FUNDS:                 {from: [policy, body], to: [product, input, company, group, body], sign: 1, effect: to, numbers: [money], months: null, says: "gives money or a subsidy to"}
+  TAXES:                 {from: [policy, body], to: [product, input, company, group], sign: -1, effect: to, numbers: [rate], months: null, says: "puts a tax or duty on"}
+  RESTRICTS:             {from: [policy, body], to: [product, input, company, group, place], sign: -1, effect: to, numbers: [], months: null, says: "limits or bans"}
+  CHANGES_NUMBER_OF:     {from: [policy, body], to: [group, product, input], sign: 0, effect: to, numbers: [units, growth], months: null, says: "makes more or fewer of"}
+  OWNS:                  {from: [group, body], to: [product, input], sign: 1, effect: to, numbers: [members, units], months: 18, says: "own or have"}
+  BUYS:                  {from: [group, body, company], to: [product, input, company], sign: 1, effect: to, numbers: [members, sales, units], months: 18, says: "buy (from)"}
+  PREFERS:               {from: [group], to: [product, input], sign: 1, effect: to, numbers: [members], months: 18, says: "like best, though the text does not say that they buy it"}
+  SUPPLIED_WITH:         {from: [group, body], to: [product, input], sign: 1, effect: to, numbers: [members, units], months: 18, says: "are given, by an employer or the state,"}
+  SIGNALS_STATUS_WITH:   {from: [group], to: [product, input], sign: 1, effect: to, numbers: [members], months: 18, says: "show their standing with"}
+
+# What a number on a link can mean, as the prompt explains it.
+numbers:
+  sales:    "share of the company's sales or revenue"
+  costs:    "share of the buyer's costs or purchases"
+  owned:    "share of the company that is owned"
+  output:   "share of the company's output"
+  members:  "share of the group"
+  units:    "how many pieces"
+  money:    "how much money"
+  rate:     "tax or duty rate"
+  growth:   "by how much the number changes"
+
+# Names of things that turn up often. The first word is the kind. Every other way of
+# saying it goes in the list, so that "MPs" and "Lok Sabha members" are one thing (rule
+# KG-4). Capital letters, "the" and a plural s do not matter. Hindi is welcome.
+nodes:
+  group:
+    members of parliament: [MP, member of lok sabha, lok sabha member, member of rajya sabha, parliamentarian, सांसद]
+    state legislators: [MLA, member of legislative assembly, state assembly member, legislator of the state, विधायक]
+    farmers: [farmer, cultivator, grower, किसान]
+    rural households: [rural household, rural consumer, rural family, rural buyer, villager]
+    urban households: [urban household, urban consumer, urban buyer, city household]
+    retail customers: [retail customer, individual customer, retail buyer, private buyer, household]
+    small contractors: [small contractor, contractor, small builder]
+    fleet operators: [fleet operator, fleet, fleet owner, transporter, trucker, truck operator, logistics operator]
+    taxi operators: [taxi operator, cab operator, taxi driver, cab driver, ride hailing driver]
+    government departments: [government department, government office, government fleet, public official, state department]
+    armed forces: [armed force, army, indian army, navy, indian navy, air force, indian air force, defence force, military]
+    electricity distributors: [discom, power distribution company, electricity board, state electricity board]
+    railways: [indian railway, railway]
+    dealers: [dealer, dealership]
+    exporters: [exporter]
+    car makers: [carmaker, automaker, vehicle maker, car manufacturer, OEM, original equipment manufacturer]
+    builders: [real estate developer, developer, property developer]
+    hospitals: [hospital]
+    doctors: [doctor, physician]
+    students: [student]
+    women: [woman]
+    young people: [youth, young consumer, millennial]
+    tourists: [tourist, traveller]
+  input:
+    steel: [flat steel, steel sheet, hot rolled coil, HRC, इस्पात, स्टील]
+    aluminium: [aluminum, एल्युमिनियम, एल्यूमीनियम]
+    copper: []
+    zinc: []
+    lead: []
+    iron ore: []
+    coal: [coking coal, thermal coal, कोयला]
+    crude oil: [crude, brent, कच्चा तेल]
+    natural gas: [LNG, piped gas, CNG]
+    electricity: [power, बिजली]
+    diesel: [डीजल]
+    petrol: [gasoline, पेट्रोल]
+    natural rubber: [rubber, रबर]
+    battery cells: [battery cell, lithium ion cell, lithium cell, cell, EV battery]
+    semiconductors: [semiconductor, chip, microchip]
+    palm oil: [crude palm oil, पाम तेल]
+    copra: [coconut oil]
+    wheat: [गेहूं]
+    sugar: [चीनी]
+    milk: [दूध]
+    tea leaf: [green tea leaf]
+    cotton: [कपास]
+    gold: [सोना]
+    plastic: [polymer, plastic resin, polypropylene, polyethylene, packaging material]
+    titanium dioxide: []
+    caustic soda: []
+    soda ash: []
+    fluorspar: []
+    cement: [सीमेंट]
+    glass: []
+    ammonia: []
+    phosphoric acid: []
+    imported parts: [imported component]
+  product:
+    SUVs: [SUV, sport utility vehicle, utility vehicle]
+    passenger cars: [passenger car, car, passenger vehicle]
+    electric vehicles: [electric vehicle, EV, electric car]
+    commercial vehicles: [commercial vehicle, truck, lorry]
+    buses: [bus]
+    tractors: [tractor, ट्रैक्टर]
+    motorcycles: [motorcycle, motorbike]
+    scooters: [scooter]
+    two wheelers: [two wheeler]
+    three wheelers: [three wheeler, auto rickshaw]
+    vehicle parts: [auto part, auto component, vehicle part, spare part]
+    tyres: [tyre, tire]
+    paints: [paint]
+    transformers: [transformer]
+    turbines: [turbine]
+    missiles: [missile]
+    warships: [warship, naval ship]
+    aircraft: [fighter aircraft, aeroplane]
+    fertilisers: [fertiliser, fertilizer, urea, खाद]
+    pesticides: [pesticide, agrochemical, crop protection product]
+  place:
+    India: [domestic market, home market, भारत]
+    exports: [export, export market, overseas market, rest of the world, international market]
+    North America: [north american market]
+    United States: [US, USA, america]
+    Europe: [european market, european union]
+    Africa: [african market]
+    China: []
+    Maharashtra: [महाराष्ट्र]
+    Tamil Nadu: [तमिलनाडु]
+    Gujarat: [गुजरात]
+    Karnataka: [कर्नाटक]
+    Uttar Pradesh: [उत्तर प्रदेश]
+    Haryana: [हरियाणा]
+  body:
+    government of India: [central government, union government, the centre, केंद्र सरकार]
+    ministry of defence: [defence ministry]
+    reserve bank of India: [RBI]
+    government of Tamil Nadu: [tamil nadu government, tamil nadu]
+  policy:
+    goods and services tax: [GST, GST rate, जीएसटी]
+    import duty: [customs duty, import duties, basic customs duty, आयात शुल्क]
+    emission norms: [emission norm, bharat stage norm, BS VI, CAFE norms, fuel efficiency norm]
+    vehicle scrappage policy: [scrappage policy, scrappage scheme]
+    production linked incentive: [PLI, PLI scheme, production linked incentive scheme]
+    minimum support price: [MSP]
+
+# Too vague to be one thing on the map.
+vague: [company, customer, norm, law, bill, order, notification, scheme, policy, act, regulation, consumer, people, market, industry, sector, product, service, business, item, goods,
+        government, state, rule, tax, supplier, partner, player, segment, others, other, demand, user, client]
+
+# A text is read for links when it has one of these words and names one of our companies
+# or products. Or it names two things from the list above, or one and has two of these
+# words. Places do not count. Compared with word starts.
+link_words: ["owns ", "own ", "owned by", "uses ", "relies on", "depends on", "no longer", declared, "stake in", subsidiar, "joint venture", supplie, "supply to", "supply of", supplier,
+  "sources ", procure, bought, "buys ", "purchase of", purchased, "made by", "makes ", manufactur, produces, "raw material", "input cost",
+  "customer", "exports to", "plant in", "plant at", "factory in", "factory at", compulsory, mandatory, "must fit", "must have", subsid, "duty on", "tax on",
+  "cess on", "ban on", competes, "rival", "replace", distribut, "handed over", "allotted", "gave ", खरीद, आपूर्ति, कच्चा, अनिवार्य]
+
+# Passages of a long report that belong on a card. A text that touches three of these
+# subjects and is mostly about one of our companies is read for its card.
+card_words:
+  products:   ["of revenue", "of sales", "of turnover", "revenue from", "segment", "product mix", "portfolio"]
+  customers:  ["customer", "buyers", "dealers", "institutional", "government orders", "fleet"]
+  inputs:     ["raw material", "cost of materials", "input cost", "commodity", "commodities", "of cost", "of total cost", "energy cost"]
+  places:     ["exports", "export", "domestic", "plant", "manufacturing facilit", "geograph"]
+  rules:      ["regulation", "norms", "gst", "duty", "policy", "compliance"]
+  prices:     ["average selling price", "average price", "realisation", "contribution margin", "ebitda margin", "operating margin"]
+  risks:      ["risk", "mitigat", "volatil", "dependence"]
+
+reading:
+  links_per_run: 50         # texts read for links. Each is one more request
+  cards_per_run: 5
+  links_per_text: 15
+  card_words: 5000          # of a long report that are sent, the best passages first
+  subjects_for_a_card: 3

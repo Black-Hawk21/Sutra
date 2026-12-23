@@ -4,7 +4,7 @@ SUTRA reads news, filings and social text about Indian listed companies. It look
 
 The full design is in [docs/SUTRA_design_paper_v0.2.pdf](docs/SUTRA_design_paper_v0.2.pdf). Section numbers in the code refer to it.
 
-**Status: phases 1 to 4 of 11 are built.** Texts and NSE files can be read, cleaned and checked. An AI model turns texts into events and into claims about companies, and the system keeps a record of what was expected and what each claim changed. There is no trading signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
+**Status: phases 1 to 5 of 11 are built.** Texts and NSE files can be read, cleaned and checked. An AI model turns texts into events, into claims about companies, and into a map of who makes, needs, supplies and buys what. There is no trading signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
 
 ## Start
 
@@ -126,7 +126,7 @@ python -m sutra sources                    # how often each source was right
 
 The lists of aspects and measures, and how far each kind of source is trusted at the start, are in `sutra/config/claims.yaml`.
 
-**Each text now costs two requests** (one for events, one for claims), and one text in ten is read once more with the names hidden, to see whether the model relies on memory.
+**Each text costs two requests** (one for events, one for claims), and one text in ten is read once more with the names hidden, to see whether the model relies on memory. A text that speaks of links costs one more (see below).
 
 **Judging the AI.** Phase 4 is finished when a person agrees with 270 out of 300 claims:
 
@@ -142,6 +142,45 @@ python -m sutra ladder --demo
 python -m sutra ladder
 ```
 
+## The map of links and the company cards
+
+A link says that one thing is tied to another: a company needs steel, 13% of members of parliament own a Fortuner, a state bought Scorpios. Each link shows since when we know it and the words that prove it. See it on twelve sample texts:
+
+```
+python -m sutra try-graph
+```
+
+After a daily run on your own texts:
+
+```
+python -m sutra graph                      # everything that was read so far
+python -m sutra graph --about steel        # who needs it, who makes it
+python -m sutra card maruti                # what would help or hurt one company
+```
+
+**"Not proven yet" is normal at first.** A link needs one official source or two separate newspapers. Only proven links may be used later to score anything.
+
+**A full card needs the company's annual report.** Put the PDF in `inbox/typed/` with its `.about` file (see above), and give an address of `nseindia.com` or `bseindia.com`, where all of them are filed. The daily job reads the best pages and notes the page of each number.
+
+**No reports yet?** The AI can list what probably matters for each company. That costs one request per company:
+
+```
+python -m sutra graph --imagine 50
+```
+
+These are ideas, marked as such. They show you what to look for and are never used in a score until a text proves them.
+
+If two names on the map are one thing, join them: `python -m sutra graph --merge group:rancher group:farmer`. The lists of relations and common names are in `sutra/config/graph.yaml`.
+
+**Judging the AI.** Phase 5 is finished when a person agrees that 90 out of 100 quotes show their link:
+
+```
+python -m sutra graph --export links.csv     # open in Excel, write yes or no
+python -m sutra graph --labels links.csv
+```
+
+`python -m sutra graph --comove` measures which shares move together. That is kept apart from the map, because it does not say why.
+
 ## What works now
 
 | Part | Where | What it does |
@@ -151,13 +190,14 @@ python -m sutra ladder
 | Database | `sutra/db/` | The paper's tables on DuckDB (laptop) or PostgreSQL (server) |
 | Ledger | `sutra/validate/ledger.py` | Insert-only predictions, each holding the hash of the one before |
 | Model client | `sutra/llm/` | Checks replies, retries once, stores every call, replays without a network, stops at a daily token limit. Speaks to Gemini |
-| Prompts | `sutra/prompts/` | The paper's eleven and two of our own, each locked to a version number |
+| Prompts | `sutra/prompts/` | The paper's eleven and four of our own, each locked to a version number |
 | Message format | `sutra/schemas/` | The handoff message of Appendix E |
 | Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables, PDFs and typed text |
 | NSE reader | `sutra/connectors/nse.py` | Prices, corporate actions, securities and index lists |
 | Cleaning | `sutra/clean/` | Tidy text, lakh and crore, copies of one story, company names, adjusted prices |
 | Events | `sutra/events/` | Reads texts with the AI, checks every quote, joins steps into stories, measures surprise |
 | Claims and beliefs | `sutra/text/` | Reads claims, keeps what was expected and what changed, and each source's record |
+| Map and cards | `sutra/graph/` | Links with two dates and their proof, names that mean one thing, and what helps or hurts each company |
 | Ladder | `sutra/text/ladder.py`, `sutra/validate/event_study.py` | Returns beyond the market, and a fair comparison with simpler methods |
 | Quality checks | `sutra/validate/quality.py` | Silent feeds, odd counts, unexplained price moves, refused items |
 

@@ -36,6 +36,26 @@ def test_the_views_work_on_an_empty_database(here, tmp_path):
         assert done.returncode == 0 and text in done.stdout, done.stderr
 
 
+def test_the_map_and_the_cards(here):
+    """The commands, on a new database. Nothing here depends on the files that you edit."""
+    from sutra.db import Database
+    db = Database(str(here / "test.duckdb"))
+    db.create_schema()
+    for node in ("input:test-ore", "input:test-iron", "group:test-buyer"):
+        db.insert("entity", entity_id=node, kind=node.partition(":")[0], canonical=node)
+    db.close()
+    for args, text in ((("graph",), "links"), (("graph", "--about", "nonsense word"), "nothing on the map is called"),
+                       (("graph", "--comove"), "0 pairs"), (("graph", "--export", "sheet.csv"), "0 quotes written"),
+                       (("graph", "--labels", "sheet.csv"), "0 of 0 quotes"),
+                       (("graph", "--merge", "input:test-ore", "input:test-iron"), "input:test-ore is read as input:test-iron")):
+        done = sutra(*args, "--db", "test.duckdb", cwd=here)
+        assert done.returncode == 0 and text in done.stdout, (args, done.stdout, done.stderr)
+    for args, text in ((("card", "nobody"), "there is no company company:nobody"),
+                       (("graph", "--merge", "input:test-iron", "group:test-buyer"), "cannot be one thing")):
+        done = sutra(*args, "--db", "test.duckdb", cwd=here)
+        assert done.returncode == 1 and text in done.stderr, (args, done.stdout, done.stderr)
+
+
 def test_a_database_file_can_be_made_checked_and_anchored(here):
     for args, text in ((("init-db",), "ready"), (("init-db",), "ready"),
                        (("anchor", "--anchors", "a.jsonl"), "'rows': 0"),

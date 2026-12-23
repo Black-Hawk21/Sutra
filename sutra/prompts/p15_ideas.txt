@@ -1,0 +1,24 @@
+From general knowledge, list the links that matter most for the profit of
+{company}, an Indian company{sector}. There is no document. These are ideas to be checked
+later, so give NO numbers, dates or prices.
+
+A link reads: first thing - relation - second thing. Relations, with the kinds that
+may stand on each side:
+{relation_list}
+
+Kinds of things:
+{kind_list}
+
+Cover all of these: what it makes, which groups buy it, which inputs cost it most,
+who supplies it and whom it supplies, who competes with it, where it sells, and which
+laws, taxes and norms bind it. Then add up to 5 links that few people think of.
+
+For each link return:
+- src and dst: each with a short common name and its kind. Prefer specific groups,
+  inputs and rules to broad sectors.
+- rel: one relation from the list.
+- why: one sentence on how it works.
+- sure: "common knowledge" or "guess". Say "guess" freely.
+
+Leave out brands of the company itself, anything about its share price, and anything
+you do not know. Give at most {most} links.

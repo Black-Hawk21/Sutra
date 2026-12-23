@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 
 from .. import clock
-from ..clean.entities import Names, active_edges
+from ..clean.entities import Names, makers_of
 from ..clean.run import documents
 from ..events.run import TIER_ORDER, prepare
 from ..llm import InvalidReply, ModelError
@@ -39,7 +39,7 @@ def run_claims(db, intake, config, book, lists, version, client, model, as_of, l
     result = Result()
     seen = {r["doc_id"] for r in db.query("SELECT doc_id FROM claim_reading")}
     names = Names(db, as_of)
-    makers = {e["dst"]: e["src"] for e in active_edges(db, as_of, rels=("MAKES",))}
+    makers = makers_of(db, as_of)
     chosen = []
     for doc in documents(db, version, as_of):
         if doc["doc_id"] in seen or not intake["feeds"].get(doc["feed"], {}).get("send_to_ai", False):

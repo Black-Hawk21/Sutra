@@ -6,7 +6,7 @@ feeds:
   nse:     {licence: "Invented example.", max_gap_hours: 72, backfill_lag_hours: 20, send_to_ai: false}
 publishers:
   official: [ministry.example, parliament.example, exchange.example]
-  measured: []
+  measured: [affidavits.example]
   news: [daily.example, herald.example]
   social: []
 agencies:

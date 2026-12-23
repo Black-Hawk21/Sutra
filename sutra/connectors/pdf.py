@@ -8,7 +8,8 @@ from pathlib import Path
 
 FEW = 25              # characters on a page. Fewer means that it is a picture
 DOTS = 300            # per inch, what Tesseract was trained on
-MOST_PAGES = 60
+MOST_PAGES = 600
+MOST_SCANS = 60       # pictures are slow to read
 
 
 class CannotRead(ValueError):
@@ -23,17 +24,19 @@ def read_pdf(path):
     except pdfium.PdfiumError as problem:
         raise CannotRead(f"this PDF cannot be opened: {problem}") from None
     try:
-        pages, scanned = [], False
+        pages, scans = [], 0
         for number in range(min(len(document), MOST_PAGES)):
             page = document[number]
             text = page.get_textpage().get_text_bounded()
-            if len(re.sub(r"\s", "", text)) < FEW and _has_picture(page, pdfium):
-                text, scanned = _ocr(page), True
-            pages.append(tidy_lines(text))
+            if len(re.sub(r"\s", "", text)) < FEW and scans < MOST_SCANS and _has_picture(page, pdfium):
+                text, scans = _ocr(page), scans + 1
+            text = tidy_lines(text)
+            # A long report is quoted by page (Section 9.4), so each page starts with its number.
+            pages.append(f"[page {number + 1}]\n{text}" if text and len(document) > 1 else text)
         text = "\n\n".join(p for p in pages if p)
         if not text:
             raise CannotRead("this PDF holds no text")
-        return text, scanned, len(document) > MOST_PAGES
+        return text, scans > 0, len(document) > MOST_PAGES or scans == MOST_SCANS
     finally:
         document.close()
 

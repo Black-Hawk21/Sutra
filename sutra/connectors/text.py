@@ -161,6 +161,9 @@ def remove(db, doc_id, reason, now=clock.now):
         db.query("UPDATE text_warning SET words = '' WHERE doc_id = :id", id=doc_id)
         db.query("UPDATE claim SET quote = '', speaker = '' WHERE doc_id = :id", id=doc_id)
         db.query("UPDATE claim_reading SET detail = '' WHERE doc_id = :id", id=doc_id)
+        db.query("UPDATE edge_evidence SET quote = '' WHERE doc_id = :id", id=doc_id)
+        db.query("UPDATE card_line SET quote = '', item = '' WHERE doc_id = :id", id=doc_id)
+        db.query("UPDATE graph_reading SET detail = '' WHERE doc_id = :id", id=doc_id)
         for row in db.query("SELECT event_id, CAST(record AS TEXT) AS record FROM event"):
             record = json.loads(row["record"])
             if record.get("doc_id") == doc_id:       # keep the step, drop its words

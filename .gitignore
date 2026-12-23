@@ -15,3 +15,4 @@ data/
 .env
 try-events.txt
 try-claims.txt
+try-graph.txt

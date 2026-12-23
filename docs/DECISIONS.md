@@ -2,6 +2,42 @@
 
 Choices made where the paper is silent. Newest first.
 
+## Phase 5, 23 December 2026
+
+**The map lives in two tables of the paper,** `edge` and `edge_evidence`, and is read only through `links(db, vocabulary, as_of)`. That joins all rows about one link and says what was known on that day. No separate graph database and no NetworkX yet: nothing needs paths before phase 6.
+
+**A strength is never overwritten.** Each number that a text gives for a link is a row of its own. The view takes the number from the best kind of source, and of those the newest. So a blog cannot replace a filing, and last year's card can still be drawn.
+
+**The life of a link** follows Section 9.3. "Proposed" becomes "supported" by the evidence rule of Section 11.1: one official or measured source, or two separate news sources. "Measured" also needs a number from an official or measured source. It is "stale" after 18 months, 36 for plants, and never for laws. "Doubted" is ours: newer texts that pass the same rule say that it is not so. Links from `companies.yaml` are "given".
+
+**A link ends only with proof.** One newspaper that says "no longer" is kept as a voice against it. A filing ends it. The rows stay, and the link can start again.
+
+**The model names two things and points at words.** Code checks that the quote names both, that the relation can join two things of these kinds, and reads the number. "132 of 538" is divided by code. The sign of a link comes from the list of relations, never from the model (principle P1).
+
+**Who feels an outside change** is worked out by code from the kind of link: dearer steel hurts its buyer. The model may add ideas such as "a good monsoon", but it only says what that pushes up or down. Code works out whether that helps.
+
+**Names (rule KG-4).** Common groups, inputs and rules are in `graph.yaml` with all their names, in English and Hindi. A new name makes a new node. A name that differs by a letter is the same one. A name that only looks alike goes to a person, who can merge the two with one command. The past keeps what it knew.
+
+**Steel is one thing,** whether a company makes it or needs it. So products and inputs are looked up together. Tamil Nadu is two things: a place and a government.
+
+**An unlisted company gets the id `firm:`,** because everything named `company:` is followed by the other engines.
+
+**Which texts are read for links.** Each reading is a third request for a text. So a text needs a word that speaks of a link, and one of our companies or two known things. At most 50 a run.
+
+**A card is read from official texts only,** and only when most names in it belong to one company. Of a long report, the 5,000 words that fit a card best are sent. Page numbers are put into the text when a PDF is read, and code finds the page of each quote.
+
+**Ideas are asked for once per company,** without any number, and are marked for ever. They show what to look for. They may not be used in a score until a text proves them.
+
+**After the first run with the real model** (13 of 16). A rule that was notified or passed counts as made, even when the model calls it planned. "Which takes 40% of everything the firm sells" is read by code when the model leaves the number out. "Mahindra Scorpio SUVs" and "Mahindra Scorpio" are one product, and "plant in Pune" is Pune. Prompt P14 is version 2. The third miss, a link that the model did not see in a Hindi text, is the model's: code cannot make a link that nothing pointed at.
+
+**Late news does not change what came after it.** A text published before a link ended, and read later, does not bring the link back. An old "no longer" does not end a link that newer texts still speak of.
+
+**One product, one node.** "WagonR" and "Wagon R" (and two like pairs) were two products. A `same:` line in `companies.yaml` joins each pair.
+
+**Three relations are added** to the paper's table: SELLS_IN, HAS_PLANT_IN and KIND_OF. The paper's own card has places, and its table had no link for them. LISTED_AS is not stored: the exchange's list of securities holds it.
+
+**Which share a brand leads to** is still decided only by `companies.yaml` and official texts. A newspaper's "makes" cannot redirect a trade.
+
 ## First run of the claim reader with the real model, 23 December 2026
 
 **Gemini 3.5 Flash-Lite got 11 of 13 checks right.** No claim had an invented quote. Its replies are kept in `tests/fixtures/gemini_claims_2026_12_23.json` and run as a test, so every later change is tried on what a real model says.

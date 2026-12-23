@@ -240,7 +240,7 @@ def _check(raw, quote, before, lists, names, own, text, source, dropped):
         return drop("the quote is too long to show one claim")
     aspect, unit, value, half, measure, problem = raw["aspect"], LEVEL, float(raw["level"]), 0.0, None, None
     year_ago, aside = None, False                         # aside: a figure of another time, for comparison
-    sentence = _sentence(text, quote)
+    sentence = sentence_of(text, quote)
     if raw["number"]:
         spoken = _spoken_measure(raw, quote, before, source)
         found, problem = _number({**raw["number"], "measure": spoken}, quote, sentence, lists)
@@ -310,7 +310,7 @@ def _place(text, quote, raw):
     return text.find(quote) + (quote.find(words) if words else 0)
 
 
-def _sentence(text, quote):
+def sentence_of(text, quote):
     """The sentence around a quote. "to 12.2%" shows little by itself."""
     start = text.find(quote)
     end = start + len(quote)

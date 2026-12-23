@@ -11,4 +11,4 @@ python -m sutra daily --db try.duckdb --settings examples/intake.yaml --companie
 - `inbox/typed/note.txt`: text typed by hand, with two heading lines.
 - `nse/`: two days of prices in the exchange's format, and a day with both a split and a bonus.
 
-`events/` and `claims/` hold sample texts for the AI. `python -m sutra try-events` and `python -m sutra try-claims` read them.
+`events/`, `claims/` and `graph/` hold sample texts for the AI. `python -m sutra try-events`, `try-claims` and `try-graph` read them.

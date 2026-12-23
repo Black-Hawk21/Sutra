@@ -10,6 +10,7 @@ from sutra.clean.companies import read as read_companies
 from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core as core
 from sutra.events.stage import Book
+from sutra.graph.nodes import Vocabulary
 from sutra.schemas import validate
 from sutra.text.lists import Lists
 
@@ -24,6 +25,7 @@ def test_your_own_settings_are_valid():
     read_companies()
     Book()
     Lists()
+    Vocabulary()
 
 
 @pytest.mark.parametrize("old, new, words", [

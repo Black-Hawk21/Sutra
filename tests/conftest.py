@@ -13,6 +13,7 @@ from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core, text_core
 from sutra.db import Database
 from sutra.events.stage import Book
+from sutra.graph.nodes import Vocabulary
 from sutra.text.lists import Lists
 
 # The paper's own tests import these names. Pointing them at the package lets
@@ -28,6 +29,7 @@ INTAKE = HERE / "fixtures" / "settings" / "intake.yaml"
 COMPANIES = HERE / "fixtures" / "settings" / "companies.yaml"
 EVENTS = HERE / "fixtures" / "settings" / "events.yaml"
 CLAIMS = HERE / "fixtures" / "settings" / "claims.yaml"
+GRAPH = HERE / "fixtures" / "settings" / "graph.yaml"
 POSTGRES = os.environ.get("SUTRA_TEST_POSTGRES")     # for example postgresql://localhost/test
 
 
@@ -61,6 +63,11 @@ def no_network(monkeypatch):
 @pytest.fixture
 def book():
     return Book(EVENTS)
+
+
+@pytest.fixture
+def vocabulary():
+    return Vocabulary(GRAPH)
 
 
 @pytest.fixture
@@ -109,3 +116,9 @@ def intake():
 def desk(db, config, book, lists):
     from desk import Desk
     return Desk(db, config, book, lists)
+
+
+@pytest.fixture
+def map_desk(db, config, book, lists, vocabulary):
+    from desk import MapDesk
+    return MapDesk(db, config, book, lists, vocabulary)

@@ -6,7 +6,7 @@ from datetime import timedelta
 import numpy as np
 
 from .. import clock
-from ..clean.entities import active_edges
+from ..clean.entities import makers_of
 from ..clean.run import documents, mentions
 from ..core.sutra_core import awareness, priced_share
 from ..core.text_core import attention_z, disagreement, route_text, text_return
@@ -134,7 +134,7 @@ def _value(s, row, model, market, config):
 
 def _counts(db, version, as_of):
     """({company: {day: texts}}, {(company, day): origins})."""
-    makers = {e["dst"]: e["src"] for e in active_edges(db, as_of, rels=("MAKES",))}
+    makers = makers_of(db, as_of)
     docs = {d["doc_id"]: d for d in documents(db, version, as_of)}
     counts, origins = {}, {}
     for doc_id, company in {(m["doc_id"], makers.get(m["entity_id"], m["entity_id"]))

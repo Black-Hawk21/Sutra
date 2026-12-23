@@ -43,10 +43,15 @@ Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as
 - [ ] FinBERT and the AI score have run on real texts. FinBERT has only been tested with a stand-in
 - [ ] A person agrees with 270 out of 300 real claims
 
-## Phase 5. Graph and cards
+## Phase 5. Graph and cards: built, waiting for company reports and a person's judgement
 
-- [ ] Edge store, sensitivity cards for 50 companies (KG-1 to KG-4)
-- [ ] G2 and G3 pass; 90% of 100 sampled quotes support their edge
+- [x] Edge store with two dates on every link, and one service for names (KG-1, KG-2, KG-4)
+- [x] Links from shares that move together are kept in a layer of their own (KG-3)
+- [x] Links are read from news and filings, and a card from a company's own report, with page numbers
+- [x] G2 and G3 pass with answers written by hand
+- [ ] `python -m sutra try-graph` is right with the real model
+- [ ] Cards for the 50 companies. This needs their annual reports. Until then `python -m sutra graph --imagine 50` gives ideas, which may not be used in a score
+- [ ] A person agrees that 90 out of 100 real quotes show their link
 
 ## Phase 6. Chains and evidence
 

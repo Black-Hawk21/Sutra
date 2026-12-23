@@ -76,7 +76,8 @@ class Database:
         and never edit one that has been applied."""
         if files is None:
             files = ["schema.sql", "schema_text.sql", "schema_additions.sql",
-                     "schema_phase2.sql", "schema_phase3.sql", "schema_phase4.sql"]
+                     "schema_phase2.sql", "schema_phase3.sql", "schema_phase4.sql",
+                     "schema_phase5.sql"]
             if self.postgres:
                 files += ["postgres_guards.sql", "postgres_guards_phase2.sql",
                           "postgres_guards_phase4.sql"]

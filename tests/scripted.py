@@ -229,3 +229,87 @@ def gemini_claims(run="gemini_claims_2026_12_23.json"):
     texts = json.loads((here.parent / "examples/claims/texts.json").read_text(encoding="utf-8"))
     said = json.loads((here / "fixtures" / run).read_text(encoding="utf-8"))["answers"]
     return {t["body"][:60]: said[t["title"]] for t in texts if t["title"] in said}
+
+
+# ---------- the map of links ----------
+def link(src, rel, dst, quote, number=None, means=None, out_of=None, holds="now", more=None):
+    """src and dst: (name, kind)."""
+    return {"src": {"name": src[0], "kind": src[1]}, "rel": rel, "dst": {"name": dst[0], "kind": dst[1]},
+            "number": number and {"words": number, "out_of": out_of, "means": means}, "holds": holds, "more": more,
+            "quote": quote}
+
+
+def line(field, name, quote, share=None, share_of="other", relation=None):
+    return {"field": field, "name": name, "share": share, "share_of": share_of, "relation": relation, "quote": quote}
+
+
+def _suvs(count, car):
+    return link(("members of the Lok Sabha", "group"), "OWNS", (car, "product"),
+                f"{count} of 538 members of the Lok Sabha" + (" declared that they own a " if count == "132" else " own a ") + car,
+                count, "members", "538")
+
+
+PARTS_FIRM, MOTORS_FIRM = ("Example Parts", "company"), ("Example Motors", "company")
+SCORPIO = ("Mahindra Scorpio", "product")
+LINKS = {                        # part of the text: the links in it
+    "road ministry today": [link(("safety norm", "policy"), "REQUIRES", ("airbags", "product"),
+                                 "The safety norm makes six airbags compulsory in every new SUV")],
+    "brake systems": [link(PARTS_FIRM, "SUPPLIES", MOTORS_FIRM, "Example Parts supplies brake systems to Example Motors, which "
+                           "takes 40% of everything the firm sells", "40%", "sales")],
+    "first lorries": [link(PARTS_FIRM, "SUPPLIES", MOTORS_FIRM, "Example Parts supplies Example Motors with brakes")],
+    "looks abroad": [], "plans to buy aluminium": [link(PARTS_FIRM, "USES_INPUT", ("aluminium", "input"),
+                                                        "Example Parts plans to buy aluminium", holds="planned")],
+    "moved together": [],
+    "no longer uses": [link(MOTORS_FIRM, "USES_INPUT", ("natural rubber", "input"),
+                            "it no longer uses natural rubber in its vehicles", holds="ended")],
+    "have been counted": [_suvs("132", "Toyota Innova"), _suvs("71", "Toyota Fortuner"), _suvs("65", "Mahindra Scorpio")],
+    "The white SUV": [link(("MPs", "group"), "OWNS", ("Toyota Fortuner", "product"), "Only 71 of 538 MPs own a Toyota Fortuner",
+                           "71", "members", "538")],
+    "national bird": [],
+    "bought 123": [link(("government of Tamil Nadu", "body"), "BUYS", SCORPIO, "The government of Tamil Nadu bought 123 Mahindra "
+                        "Scorpio SUVs for Rs 15.86 crore", "123", "units"),
+                   link(("MLAs", "group"), "SUPPLIED_WITH", SCORPIO, "the Mahindra Scorpio SUVs were handed over to the MLAs")],
+    "अपनी गाड़ियों": [link(MOTORS_FIRM, "USES_INPUT", ("स्टील", "input"), "Example Motors अपनी गाड़ियों के लिए हर महीने स्टील खरीदती है")],
+}
+CARDS = {
+    "Who buys from us": {"lines": [
+        line("product", "SUVs", "SUVs brought in 62% of revenue", "62%", "sales"),
+        line("product", "tractors", "tractors 24% of revenue", "24%", "sales"),
+        line("product", "vehicle parts", "vehicle parts 14% of revenue", "14%", "sales"),
+        line("customer", "Retail customers", "Retail customers bought 71% of what we sold by value", "71%", "sales"),
+        line("customer", "Exports", "Exports made up 9% of sales", "9%", "sales"),
+        line("input", "Steel", "Steel made up 11% of total cost", "11%", "costs"),
+        line("input", "aluminium", "aluminium 4% of total cost", "4%", "costs"),
+        line("input", "natural rubber", "We also buy natural rubber for tyres and seals"),
+        line("plant", "Maharashtra", "The second plant, in Maharashtra, makes tractors"),
+        line("price", "vehicles", "The average selling price of our vehicles was Rs 13.1 lakh", "Rs 13.1 lakh"),
+        line("margin", "vehicles", "The contribution margin of our vehicles ranged from 14% to 22%", "14% to 22%"),
+        line("rule", "Emission norms", "Emission norms limit what our diesel engines may give off", relation="RESTRICTS"),
+        line("risk", "fuel prices", "A long rise in fuel prices is a risk to our sales")],
+        "outside_changes": [{"change": "a good monsoon", "line": 2, "pushes": "up"},
+                            {"change": "a duty on imported steel", "line": 6, "pushes": "up"},
+                            {"change": "dearer diesel", "line": 13, "pushes": "up"}]}}
+
+
+class GraphReader(ClaimReader):
+    """Answers questions about links and cards too."""
+
+    def __init__(self, links=LINKS, cards=CARDS, ideas=(), **more):
+        super().__init__(**more)
+        self.links_in, self.cards_in, self.ideas = links, cards, list(ideas)
+
+    def complete(self, instructions, data, *, schema, temperature, max_tokens):
+        wanted = set(schema["properties"])
+        if not wanted & {"links", "lines"}:
+            return super().complete(instructions, data, schema=schema, temperature=temperature, max_tokens=max_tokens)
+        if self.fail_after is not None and len(self.asked) >= self.fail_after:
+            from sutra.llm import ModelError
+            raise ModelError("today's free requests are used up")
+        self.asked.append(data or instructions)
+        if "lines" in wanted:
+            found = next((card for part, card in self.cards_in.items() if part in data), {"lines": [], "outside_changes": []})
+        elif "<document" not in data:
+            found = {"links": self.ideas}
+        else:
+            found = {"links": next((links for part, links in self.links_in.items() if part in data), [])}
+        return Completion(json.dumps(found, ensure_ascii=False), 100, 50)

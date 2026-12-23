@@ -95,7 +95,8 @@ def _reading(db, as_of):
     that the model behind the name has changed."""
     row = db.query("SELECT COALESCE(SUM(facts), 0) AS good, COALESCE(SUM(facts_dropped), 0) AS bad "
                    "FROM (SELECT read_at, facts, facts_dropped FROM event_reading UNION ALL "
-                   "SELECT read_at, claims, dropped FROM claim_reading) r "
+                   "SELECT read_at, claims, dropped FROM claim_reading UNION ALL "
+                   "SELECT read_at, found, dropped FROM graph_reading) r "
                    "WHERE read_at <= :t AND read_at > :since", t=as_of, since=as_of - timedelta(days=7))[0]
     total = row["good"] + row["bad"]
     if total:

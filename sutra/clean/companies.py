@@ -133,7 +133,9 @@ def _names(db, names, moment):
 
 def _links(db, links, moment, doc_id):
     today = clock.ist_day(moment)
-    active = {(e["rel"], e["src"], e["dst"]): e for e in active_edges(db, moment)}
+    ours = {r["edge_id"] for r in db.query("SELECT edge_id FROM edge_evidence WHERE origin_id = :f", f=FEED)}
+    # Links that were read in a text are not ours to close.
+    active = {(e["rel"], e["src"], e["dst"]): e for e in active_edges(db, moment) if e["edge_id"] in ours}
     for key, edge in active.items():
         if key not in links or links[key][0] != edge["strength"]:
             db.insert("edge_closure", edge_id=edge["edge_id"], valid_to=today,

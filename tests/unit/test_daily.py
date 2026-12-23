@@ -57,6 +57,19 @@ def test_the_daily_job_reads_events_and_claims(empty_db, capsys, book, lists, co
     assert (again.claims.read, again.claims.claims) == (0, 0)
 
 
+def test_the_daily_job_fills_the_map(empty_db, capsys, book, lists, config, vocabulary):
+    from scripted import GraphReader, link
+    supplied = {"Example Motors": [link(("Example Motors", "company"), "SELLS_IN", ("India", "place"), "Example Motors")]}
+    report = run_daily(
+        empty_db, load_intake(EXAMPLES / "intake.yaml"), EXAMPLES / "inbox", companies=EXAMPLES / "companies.yaml",
+        now=lambda: NOW, model=GraphReader(links=supplied, answers={"": []}), book=book, lists=lists, config=config,
+        vocabulary=vocabulary)
+    g = report.graph
+    assert g.read + g.copies + g.skipped + g.cards == report.documents == 5 and g.read >= 1
+    show(report)
+    assert f"links   {g.new} new links from {g.read} texts read" in capsys.readouterr().out
+
+
 def test_a_split_that_nobody_told_us_about_raises_an_alert(empty_db, tmp_path):
     """The share even has a new ISIN, so by ISIN there is nothing to compare."""
     for path in (EXAMPLES / "nse").glob("BhavCopy*"):

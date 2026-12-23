@@ -97,6 +97,23 @@ def test_an_empty_page_holds_no_text(door, tmp_path):
     assert door.add_file(make_pdf(tmp_path / "empty.pdf", [""]), "typed")["refused"] == 1
 
 
+def test_a_report_of_several_pages_keeps_its_page_numbers(tmp_path):
+    """Two one-page files joined into one. A card must say on which page a figure stands."""
+    import pypdfium2
+
+    from sutra.connectors.pdf import read_pdf
+    both = pypdfium2.PdfDocument.new()
+    for i, words in enumerate((["The first page says little."], ["Steel is 11% of total cost."])):
+        page = pypdfium2.PdfDocument(make_pdf(tmp_path / f"{i}.pdf", words))
+        both.import_pages(page)
+        page.close()
+    both.save(str(tmp_path / "both.pdf"))
+    both.close()
+    text, scanned, cut = read_pdf(tmp_path / "both.pdf")
+    assert text == "[page 1]\nThe first page says little.\n\n[page 2]\nSteel is 11% of total cost." and not (scanned or cut)
+    assert "[page" not in read_pdf(tmp_path / "0.pdf")[0]              # one page needs no number
+
+
 def test_lines_of_a_table_stay_apart():
     table = "Revenue 2,100\nProfit 150\n\nNotes"
     assert tidy_lines(table) == table
