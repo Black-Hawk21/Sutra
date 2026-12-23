@@ -23,14 +23,14 @@ Requirements covered: ARC-2 (stored and replayed model calls), KG-1 and KG-2 (as
 - [ ] The daily job has run on real data for a week, and the alerts make sense
 - [ ] Someone has checked the names and brands in `companies.yaml`
 
-## Phase 3. Events
+## Phase 3. Events: built, waiting for a person's judgement
 
-- [ ] Event extraction, stages, threads and surprise (EVT-1 to EVT-6)
-- [ ] G5 and G7 pass; a person agrees with the stage on 90% of 100 events
 - [x] Gemini is connected, with its format checked against Google's own library
-- [ ] `python -m sutra try-model` works with your key
-
-Needed first: which feeds may be sent to an outside model; someone to label 100 events.
+- [x] `python -m sutra try-model` works with the owner's key (23 December 2026)
+- [x] Event extraction, stages, stories and surprise (EVT-1 to EVT-6)
+- [x] G5 and G7 pass with answers written by hand
+- [ ] `python -m sutra try-events` is right with the real model
+- [ ] A person agrees with the stage of 90 out of 100 real events
 
 ## Phase 4. Text I
 

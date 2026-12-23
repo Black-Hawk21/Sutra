@@ -148,6 +148,16 @@ def test_errors_say_what_to_do(answer, words):
         World(answer).ask()
 
 
+def test_a_format_too_rich_for_google_is_left_to_our_own_check():
+    world = World(error(400, "The specified schema produces a constraint that has too many states"),
+                  reply())
+    rich = {"type": "array", "maxItems": 6, "items": SCHEMA}
+    assert world.ask(schema=rich).text
+    first, second = (body["generationConfig"] for _, _, body in world.sent)
+    assert first["responseJsonSchema"] == {"type": "array", "items": SCHEMA}
+    assert "responseJsonSchema" not in second and second["responseMimeType"] == "application/json"
+
+
 def test_it_gives_up_after_five_tries():
     world = World(*[(500, "oops")] * 9)
     with pytest.raises(ModelError, match="500"):
@@ -211,8 +221,9 @@ def test_try_model_counts_right_answers(capsys):
     def verdict(kind, text):
         return reply(json.dumps({"verdict": kind, "quote": text[:20]}))
     texts = [text for text, _ in try_model.CASES]
-    good = World(*(verdict(kind, text) for text, kind in try_model.CASES))
-    assert try_model.main("reader", good.model)
+    for third in ("unrelated", "contradicts"):         # the second is what Gemini really said
+        good = World(*map(verdict, ("supports", "contradicts", third), texts))
+        assert try_model.main("reader", good.model)
     bad = World(*(verdict("supports", text) for text in texts))
     assert not try_model.main("reader", bad.model)
     lost = World(error(404, "not found"))

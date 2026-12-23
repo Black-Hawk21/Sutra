@@ -179,8 +179,8 @@ def test_EXT_5_every_prompt_keeps_fetched_text_in_its_own_part(name):
         assert untrusted not in inputs
 
 
-def test_all_eleven_prompts_are_here():
-    assert sorted(int(name[1:name.index("_")]) for name in PROMPTS) == list(range(1, 12))
+def test_the_papers_eleven_prompts_and_ours_are_here():
+    assert sorted(int(name[1:name.index("_")]) for name in PROMPTS) == list(range(1, 13))
 
 
 def test_EXT_5_a_document_cannot_close_its_own_tag(client):

@@ -1,0 +1,94 @@
+# The kinds of event the system knows, and the stages each can reach. The AI must
+# pick from these lists or say "unknown", which goes to a review list (EVT-3).
+#
+# probability   chance of the final outcome once this stage is reached
+# before        chance just before it, when we saw nothing earlier. A law cannot
+#               pass a second house without passing the first, so that was known
+# needs         official  an official document must show it
+#               any       one official or measured source, or two separate news sources
+#
+# The "law" numbers are the paper's Table 9. The "deal" and "report" numbers are
+# guesses by the coding model, because the paper gives none. All are placeholders,
+# to be replaced by counts from real cases.
+ladders:
+  law:
+    - {stage: idea, probability: 0.05, before: 0.0, needs: any, means: "someone in power proposes or promises it"}
+    - {stage: draft, probability: 0.25, before: 0.05, needs: official, means: "a draft or consultation paper is published"}
+    - {stage: introduced, probability: 0.45, before: 0.25, needs: official, means: "the bill or proposal is formally introduced"}
+    - {stage: passed_one_house, probability: 0.75, before: 0.45, needs: official, means: "the first house has passed it, the second has not yet"}
+    - {stage: passed_both_houses, probability: 0.90, before: 0.75, needs: official, means: "the second house has passed it too, so both have"}
+    - {stage: notified, probability: 0.98, before: 0.90, needs: official, means: "it has assent, or is notified or ordered by the authority"}
+    - {stage: in_force, probability: 1.0, before: 0.98, needs: official, means: "it applies now and the first money is spent"}
+  deal:
+    - {stage: rumoured, probability: 0.20, before: 0.0, needs: any, means: "reported by unnamed sources, not announced"}
+    - {stage: proposed, probability: 0.35, before: 0.20, needs: any, means: "a bid, offer, tender or plan is public, but nothing is agreed"}
+    - {stage: agreed, probability: 0.90, before: 0.35, needs: any, means: "won, awarded, signed, approved or decided"}
+    - {stage: completed, probability: 1.0, before: 0.90, needs: any, means: "delivered, closed, opened or launched"}
+  report:
+    - {stage: expected, probability: 0.50, before: 0.0, needs: any, means: "forecast or feared, it has not happened yet"}
+    - {stage: reported, probability: 1.0, before: 0.0, needs: any, means: "it has happened, or has been published"}
+
+# Every ladder can also end here.
+failed: {probability: 0.02, needs: {law: official, deal: any, report: any}, means: "rejected, defeated, withdrawn, cancelled, lost or denied"}
+
+# Classes marked * are not in the paper's list. Its own examples need them.
+classes:
+  policy.tax:            {ladder: law, means: "a tax, cess or duty inside the country changes"}
+  policy.subsidy:        {ladder: law, means: "a subsidy, incentive or cash scheme"}
+  policy.mandate:        {ladder: law, means: "people or firms must do or use something"}
+  policy.ban:            {ladder: law, means: "something is forbidden or restricted"}
+  policy.seats:          {ladder: law, means: "the number or area of seats in a legislature changes"}
+  policy.price_control:  {ladder: law, means: "a price is capped or fixed"}
+  policy.trade_duty:     {ladder: law, means: "an import or export duty or quota changes"}
+  policy.licensing:      {ladder: law, means: "rules on who may operate or sell"}
+  policy.procurement:    {ladder: deal, means: "a public body buys something"}
+  macro.rates:           {ladder: report, means: "a central bank rate or bond yield"}
+  macro.currency:        {ladder: report, means: "a move in an exchange rate"}
+  macro.commodity:       {ladder: report, means: "a move in the price of oil, metal, crops or another commodity"}
+  macro.monsoon:         {ladder: report, means: "rain and monsoon"}
+  supply.plant_outage:   {ladder: report, means: "a plant or mine stops or restarts"}
+  supply.strike:         {ladder: report, means: "a strike or lockout"}
+  supply.disaster:       {ladder: report, means: "a flood, fire, earthquake or accident"}
+  supply.shortage:       {ladder: report, means: "something is scarce"}
+  demand.fashion:        {ladder: report, means: "tastes or habits shift"}
+  demand.festival:       {ladder: report, means: "festival or wedding season buying"}
+  demand.demographic:    {ladder: report, means: "a group of people grows or shrinks"}
+  demand.technology:     {ladder: report, means: "people adopt a new technology"}
+  corporate.order_win:   {ladder: deal, means: "a company bids for, wins or loses an order or contract"}
+  corporate.capacity:    {ladder: deal, means: "a company builds, expands or closes a plant"}
+  corporate.merger:      {ladder: deal, means: "a merger, purchase, sale or split of companies"}
+  corporate.product:     {ladder: deal, means: "a product is planned, launched, recalled or dropped"}
+  corporate.results:     {ladder: report, means: "* sales, profit or production figures of a company"}
+  corporate.guidance:    {ladder: report, means: "* a company says what it expects of its own business"}
+  corporate.capital:     {ladder: deal, means: "* dividend, buyback, bonus, split, or raising money"}
+  corporate.leadership:  {ladder: report, means: "* a senior person joins, leaves or is accused"}
+  corporate.analyst:     {ladder: report, means: "* a broker or rating agency changes its view"}
+  legal.ruling:          {ladder: report, means: "a court or tribunal decides"}
+  legal.investigation:   {ladder: report, means: "an authority investigates or penalises"}
+  legal.settlement:      {ladder: deal, means: "a dispute is settled"}
+  geopolitical.conflict: {ladder: report, means: "war, attack or border clash"}
+  geopolitical.sanction: {ladder: law, means: "a country restricts dealings with another"}
+  geopolitical.treaty:   {ladder: deal, means: "a treaty or trade agreement between countries"}
+
+# How long a story stays open for new events, in days, by the first part of its class.
+story_days: {policy: 730, legal: 730, geopolitical: 365, macro: 45, supply: 60, demand: 120, corporate: 180}
+
+# A story that reached its last stage, or a deal that failed, closes after this many
+# days. A failed law stays open, because it may be brought back.
+closed_after_days: 10
+
+reading:
+  texts_per_run: 200        # a free Gemini key allows only so many requests a day
+  words_per_text: 3000      # a longer text is read up to here, and marked
+  reread_if_longer: 1.3     # read a copy of a known story again only if it says this much more
+
+# A text is worth reading when it names one of our companies or products, or has
+# two of these words (one, for an official source). Compared with the start of each word, so "tender" finds "tenders".
+relevant_words: [bill, draft, norms, rule, regulat, mandat, approv, commission, circular, order, invest, "act ", law, amendment, parliament, "lok sabha", "rajya sabha", assembly, cabinet,
+  ministry, minister, government, gazette, notif, ordinance, policy, scheme, subsid, tariff, duty, duties,
+  tax, gst, cess, ban, banned, licen, tender, procure, contract, bid, award, supply, plant, factory,
+  capacity, launch, recall, merger, acqui, stake, demerger, profit, revenue, sales, results, quarter,
+  guidance, forecast, dividend, buyback, bonus, split, shares, stock, investor, rbi, sebi, repo, inflation,
+  rupee, dollar, crude, oil, steel, coal, price, monsoon, rainfall, strike, shutdown, outage, fire, flood,
+  shortage, court, tribunal, penalty, probe, raid, settle, sanction, export, import, trade, treaty, war,
+  production, registrations, demand, festive, विधेयक, सरकार, कंपनी, बिक्री, मुनाफा, शेयर, कर]

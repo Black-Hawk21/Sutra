@@ -15,7 +15,8 @@
         "properties": {
           "licence": {"type": "string"},
           "max_gap_hours": {"type": ["number", "null"], "exclusiveMinimum": 0},
-          "backfill_lag_hours": {"type": "number", "minimum": 0}
+          "backfill_lag_hours": {"type": "number", "minimum": 0},
+          "send_to_ai": {"type": "boolean"}
         }
       }
     },

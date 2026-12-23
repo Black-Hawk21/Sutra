@@ -68,9 +68,10 @@ class Client:
         self.daily_limit = config["budget"]["max_llm_tokens_per_day"]
 
     def ask(self, provider, prompt, schema, inputs=None, documents=None, sample=0,
-            temperature=0.0, max_tokens=2000):
+            temperature=0.0, max_tokens=2000, sources=()):
         """Returns the reply as checked data. sample: which of several tries
-        with the same question this is; each is stored on its own."""
+        with the same question this is; each is stored on its own. sources: more
+        texts whose words are in the question, so that they can be removed later."""
         Draft202012Validator.check_schema(schema)
         asked = _property_names(schema) & FORBIDDEN
         if asked:
@@ -98,7 +99,7 @@ class Client:
                 row = self._call(provider, instructions, data, temperature, max_tokens,
                                    dict(call_key=key, attempt=attempt, prompt_name=prompt,
                                         prompt_version=r.version, model=provider.model,
-                                        sample=sample, doc_ids=json.dumps(r.doc_ids),
+                                        sample=sample, doc_ids=json.dumps([*r.doc_ids, *sources]),
                                         request=text), schema)
             if (row["error"] or "").startswith(STOPPED):    # asking again will not help
                 raise InvalidReply(f"{prompt}, model {provider.model}: {row['error']}")

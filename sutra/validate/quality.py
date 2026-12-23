@@ -17,7 +17,8 @@ def run_checks(db, intake, version, as_of, now=clock.now):
     """Runs every check, stores the results and returns them."""
     clock.aware(as_of)
     results = [*_feeds(db, intake, as_of), _count(db, intake, as_of),
-               *_text(db, intake, version, as_of), _refused(db, as_of), *_prices(db, intake, as_of)]
+               *_text(db, intake, version, as_of), _refused(db, as_of), *_reading(db, as_of),
+               *_prices(db, intake, as_of)]
     moment = now()
     with db.transaction():
         for name, subject, status, detail in results:
@@ -85,6 +86,19 @@ def _refused(db, as_of):
                     t=as_of, since=as_of - timedelta(days=1))
     detail = "; ".join(f"{r['n']} x {r['reason']}" for r in rows[:5])
     return ("refused", "last 24 hours", "alert" if rows else "ok", detail or "nothing refused")
+
+
+def _reading(db, as_of):
+    """Is the AI still quoting what is really there? A sudden change usually means
+    that the model behind the name has changed."""
+    row = db.query("SELECT COALESCE(SUM(facts), 0) AS good, COALESCE(SUM(facts_dropped), 0) AS bad "
+                   "FROM event_reading WHERE read_at <= :t AND read_at > :since", t=as_of,
+                   since=as_of - timedelta(days=7))[0]
+    total = row["good"] + row["bad"]
+    if total:
+        share = row["bad"] / total
+        yield ("quotes", "last 7 days", "alert" if share > 0.10 else "ok",
+               f"{share:.0%} of {total} facts were dropped: their quote is not in the text")
 
 
 def _prices(db, intake, as_of):

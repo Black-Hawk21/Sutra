@@ -32,20 +32,36 @@ Issue 4 changes a formula in the paper. The owner confirmed it on 23 December 20
 | 17 | `clean_document` has no cleaning version and allows one row per document (CLN-1). | A new setting would overwrite old results. | The table is replaced. The version is a hash of all settings that can change the result. |
 | 18 | A stock split gives a share a new ISIN, and prices are stored by ISIN. | The price history breaks at each split, and a 95% fall goes unnoticed. | History and checks work by company. |
 
+## Fixed in phase 3
+
+| # | Fault | Effect | Fix |
+|---|---|---|---|
+| 19 | Prompt P1 asks the model for the low and high value and unit of each number. Turning "Rs 15.86 crore" into rupees is a calculation (MAT-1). | One slip between lakh and crore is a factor of 100. | The model points at the words. Code reads the number. |
+| 20 | Surprise is the change in chance between two stages. If the first thing we see is "passed by both houses", the change is 0.90. | A step that everyone followed for months looks like a shock. | Each stage has a "before" chance: that of the stage it must have come from. |
+| 21 | A text on today's vote often recalls last April's defeat. | The recalled defeat would end the new bill. | The model marks what is only recalled. Such a step is stored with no surprise. |
+| 22 | Nothing says what an unproven report does to a story. | One false post, "passed by both houses", would hide the true steps after it. | Only confirmed steps move a story. |
+| 23 | Table 9 has chances for laws only. Orders, results and strikes have none. | Most events would have no surprise. | Two more ladders, "deal" and "report". **The numbers are guesses** and are marked as such in `events.yaml`. |
+| 24 | The class list lacks results, guidance, capital, leadership and analyst views, which the paper's own examples use. | Most company news would go to the review list. | Added, and marked. |
+| 25 | The Hindi full stop lies among the letters in Unicode. (Our own fault, from phase 2.) | A name at the end of a Hindi sentence was not found. | It no longer counts as a letter. |
+| 26 | A text says "the Rajya Sabha passed the bill". That is one house. Only the story shows that it was the second. (Found with the real model.) | The step "passed by both houses" is missed. | Code compares the houses within a story. |
+| 27 | The names of two bills do not show that they do the same thing. (Found with the real model.) | A failed bill and its replacement become two stories (EVT-2). | The question to the model now holds the start of each text. The number of an amendment settles the clear cases. |
+| 28 | That question was stored without naming all texts in it. (Our own fault.) | A removed post could live on in a stored question (TXT-8). | All texts are named, and removal finds them. |
+
 ## Still open
 
 These belong to later phases. Settle each one when its phase starts.
 
 | Phase | Question |
 |---|---|
-| 3 | On a free key Google may use and read what is sent. The licence notes of the feeds speak of private use. Before phase 3 sends any article, each feed needs its own yes or no for being sent to an outside model. |
-| 3 | Text in other languages waits for a translator. Prompts exist for reading, not for translating. |
-| 3 | Rewritten copies that credit nobody still count as independent. The paper finds them with embeddings, and no embedding model has been chosen. Until then, two such news texts could pass the evidence rule. |
-| 3 | The message example uses the class `corporate.results` and the stage `published`. Neither is in the lists of Section 7. Section 8.5 also needs guidance, capital returns, analyst actions and leadership changes. |
+| 4 | The licence note of the `json` feed speaks of private use, and a free key lets Google use what it is sent. The owner switched it on for testing with no private data (23 December 2026). Look again before a paid news source is added. |
+| 6 | Text in other languages is read for events in its own language. The search for evidence will need a translation. |
+| 6 | Rewritten copies that credit nobody still count as independent. The paper finds them with embeddings, and no embedding model has been chosen. Until then, two such news texts could pass the evidence rule. |
+| 9 | The message example uses the stage `published`. Our name for it is `reported`. |
 | 4 | A new source starts at reliability 0.5, which means infinite noise. So every news source is ignored until it has a record. Trusted agencies may need a starting record. |
 | 5 | `edge.strength` has no date. Changing it in place would leak like issue 9. Write a new edge instead. |
 | 5 | The message example uses the relation `SOLD_BY`, which is not in Table 14. |
 | 6 | The paper wants two model families to judge evidence apart. Both jobs are Gemini for now. Agreement between them must not count as independent until one is changed. |
+| 6 | The judge sees a passage without its date. "Expected to bid" was read by Gemini as contradicting "has won", which is fair on the day but wrong evidence later. A text from before an event must not count against it. |
 | 6 | In `combine_chains`, a new chain that shares edges with two separate chains lowers the total, for example from 0.70 to 0.50. More support should not reduce confidence. |
 | 6, 8, 9 | These limits are in the text but not in the settings: 5 chains per company, 30 days of silence after a manipulation flag, 1.5% risk per thread, 5% of daily traded value, and a holding period of 2 half-lives. |
 | 7 | The check for lakh and crore mistakes compares a number with the company's size. That needs company accounts, which are not loaded yet. |

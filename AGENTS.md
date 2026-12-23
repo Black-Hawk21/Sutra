@@ -1,6 +1,6 @@
 # Rules for a coding model
 
-You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 and 2 are built, and Gemini is connected. The next is phase 3 in `docs/ROADMAP.md`.
+You are building SUTRA from `docs/SUTRA_design_paper_v0.2.pdf`. Phases 1 to 3 are built. The next is phase 4 in `docs/ROADMAP.md`.
 
 These rules come from Appendix F of the paper.
 
@@ -25,5 +25,7 @@ In this repository:
 - Put fetched text in `documents=`, never in `inputs=`, when calling `Client.ask`.
 - All text goes through `TextIntake`, whatever its source. Do not add a separate path for a kind of source: add its address to `publishers` in `intake.yaml`.
 - Read text with `documents(db, version, as_of)`, prices with `history(db, company, as_of)` and names with `Names(db, as_of)`. Never query those tables directly.
+- Read events with `load_stories(db, book, version, as_of)`. Use `starts_search` to decide whether a step may start a chain search.
+- Tests use `tests/scripted.py` in place of a model. `tests/conftest.py` stops any test that tries to reach a real one.
 - Raise `CODE` in `sutra/clean/run.py` when a change there alters what comes out.
 - Read the open questions for your phase in `docs/PAPER_ISSUES.md` first.

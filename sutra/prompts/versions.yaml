@@ -1,7 +1,7 @@
 # The version of each prompt and the hash of its text. Changing a prompt without
 # raising its version is an error: old replies would look as if they were still valid.
 # Version 1 is the text in Appendix A of the paper.
-p1_event: {version: 1, sha256: 90d3d1c6a65cd43023d39df6011fa995b325ccf85ae152535fdaf7ff8539f63c}
+p1_event: {version: 2, sha256: 362038f61bfba9c92500260eafefe79ee5c9c57bd564795aae21ffe0f4d65015}
 p2_propose: {version: 1, sha256: 65673af133fd7d7b45121ae78cd311049fdb61f0094b1f82a21dd46da811f6f0}
 p3_card: {version: 1, sha256: 5ed32f981eeba8cc46115656e084667a9d231c4a49c93506f14e5c480d6ad9a8}
 p4_judge: {version: 1, sha256: c362c5485dec761f1a2d9310607d0a76fa0d82ceffddc349782508acec80b7c9}
@@ -12,3 +12,4 @@ p8_claims: {version: 1, sha256: d7e24008f60c78eb3e8934be2df7767516909892c0ec7335
 p9_longform: {version: 1, sha256: 51dd82ee309b4211d6ec9c3730c13b4d96fea4fd506917c951ee42fa3c27f507}
 p10_filing_change: {version: 1, sha256: 2b6085773725146534718e65482d91e2d78c0a62486ee4de9f8befee6e8e98c8}
 p11_narrative: {version: 2, sha256: 53f97e4b8dad3b3662d4d10152f84d05ec85d40fe16b1a060cff46d611dbb809}
+p12_story: {version: 2, sha256: 127dfc8fe1cb70229bb53e2366cb7b7a287caf79db61475cb92e21dc8c0f387c}

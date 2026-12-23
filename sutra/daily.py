@@ -1,14 +1,19 @@
 """The daily job of phase 2: read what is new, clean it, check it."""
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from . import clock
 from .clean.companies import DEFAULT as COMPANIES
 from .clean.companies import load_companies
 from .clean.entities import active_edges
 from .clean.run import clean, documents, mentions
+from .config import load_config
 from .connectors.nse import NseIntake
 from .connectors.text import FeedOff, TextIntake
+from .events.run import Result, run_events
+from .events.stage import Book
+from .llm import Client, ModelError, load_model
 from .validate.quality import run_checks
 
 
@@ -22,13 +27,23 @@ class Report:
     origins: int = 0
     companies: Counter = field(default_factory=Counter)
     checks: list = field(default_factory=list)
+    events: Result = field(default_factory=Result)
+    notes: list = field(default_factory=list)
 
 
 def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
-              companies=COMPANIES, now=clock.now):
+              companies=COMPANIES, now=clock.now, model="reader", read_limit=None, config=None,
+              book=None):
+    """model: a job in models.yaml, a model object, or None to leave the AI out."""
     db.create_schema()
     load_companies(db, companies, now)
     report = Report()
+    for folder, holds in ((inbox, "Put news files in {0}/json and typed notes in {0}/typed"),
+                          (nse, "Put NSE's price and action files there")):
+        if folder and not any(p.is_file() for p in Path(folder).rglob("*")):
+            state = "is empty" if Path(folder).is_dir() else "does not exist"
+            report.notes.append(f"the folder {folder} {state}, so there is nothing to read. "
+                                + holds.format(folder))
     if inbox:
         report.text, report.off = TextIntake(db, intake, now).add_folder(inbox, backfill)
     if nse:
@@ -44,11 +59,23 @@ def run_daily(db, intake, inbox=None, nse=None, backfill=False, as_of=None,
     seen = {(m["doc_id"], maker.get(m["entity_id"], m["entity_id"]))
             for m in mentions(db, version, as_of)}
     report.companies = Counter(company for _, company in sorted(seen))
+    config = config or load_config()
+    problem = ""
+    if isinstance(model, str):
+        try:
+            model = load_model(model)
+        except ModelError as reason:
+            model, problem = None, str(reason)
+    report.events = run_events(db, intake, config, book or Book(), version, Client(db, config, now=now),
+                               model, as_of, read_limit, now)
+    report.events.stopped = report.events.stopped or problem
     report.checks = run_checks(db, intake, version, as_of, now)
     return report
 
 
 def show(report):
+    for note in report.notes:
+        print(f"NOTE    {note}")
     for feed, count in report.text.items():
         print(f"text    {feed}: {count['new']} new, {count['seen']} seen before, "
               f"{count['refused']} refused")
@@ -63,5 +90,17 @@ def show(report):
     if report.companies:
         print("about   " + ", ".join(f"{c.partition(':')[2]} ({n})"
                                     for c, n in report.companies.most_common(8)))
+    e = report.events
+    print(f"events  {len(e.new_steps)} new steps from {e.read} texts read. {e.copies} copies and "
+          f"{e.skipped} texts on other subjects cost no request")
+    for amount, words in (
+            (e.failed, "texts could not be read"), (e.review, "readings wait for a person to look at"),
+            (e.warnings, "sentences aimed at the AI were cut out"),
+            (e.not_allowed, "texts are from feeds with send_to_ai: false"),
+            (e.waiting, "texts wait for the next run")):
+        if amount:
+            print(f"        {amount} {words}")
+    if e.stopped:
+        print(f"        reading stopped: {e.stopped}")
     for check in report.checks:
         print(f"{check['status']:<8}{check['name']}, {check['subject']}: {check['detail']}")

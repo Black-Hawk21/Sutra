@@ -1,6 +1,7 @@
 import importlib.util
 import os
 import sys
+import urllib.request
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +12,7 @@ from sutra import clock
 from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core, text_core
 from sutra.db import Database
+from sutra.events.stage import Book
 
 # The paper's own tests import these names. Pointing them at the package lets
 # the untouched test files check the corrected code.
@@ -23,6 +25,7 @@ ORIGINAL = HERE / "paper" / "original"
 CONFIG = ORIGINAL / "default.yaml"
 INTAKE = HERE / "fixtures" / "settings" / "intake.yaml"
 COMPANIES = HERE / "fixtures" / "settings" / "companies.yaml"
+EVENTS = HERE / "fixtures" / "settings" / "events.yaml"
 POSTGRES = os.environ.get("SUTRA_TEST_POSTGRES")     # for example postgresql://localhost/test
 
 
@@ -39,6 +42,23 @@ def paper():
         spec.loader.exec_module(module)
         return module
     return type("Paper", (), {"core": load("sutra_core"), "text": load("text_core")})
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """A test must never spend your free requests, even when your key is here."""
+    real = urllib.request.urlopen
+
+    def only_local(request, *args, **kwargs):
+        url = getattr(request, "full_url", request)
+        assert url.startswith("http://127.0.0.1"), f"a test tried to reach {url}"
+        return real(request, *args, **kwargs)
+    monkeypatch.setattr(urllib.request, "urlopen", only_local)
+
+
+@pytest.fixture
+def book():
+    return Book(EVENTS)
 
 
 @pytest.fixture

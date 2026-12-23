@@ -20,7 +20,7 @@ def run(empty_db):
     settings = load_intake(EXAMPLES / "intake.yaml")
     return lambda now=NOW, **k: run_daily(
         empty_db, settings, EXAMPLES / "inbox", EXAMPLES / "nse",
-        companies=EXAMPLES / "companies.yaml", now=lambda: now, **k)
+        companies=EXAMPLES / "companies.yaml", now=lambda: now, model=None, **k)
 
 
 def status(report):
@@ -46,7 +46,7 @@ def test_a_split_that_nobody_told_us_about_raises_an_alert(empty_db, tmp_path):
     for path in (EXAMPLES / "nse").glob("BhavCopy*"):
         (tmp_path / path.name).write_bytes(path.read_bytes())
     report = run_daily(empty_db, load_intake(EXAMPLES / "intake.yaml"), nse=tmp_path,
-                       companies=EXAMPLES / "companies.yaml", now=lambda: NOW)
+                       companies=EXAMPLES / "companies.yaml", now=lambda: NOW, model=None)
     assert status(report)["price_move", "company:example-motors"] == "alert"
 
 
@@ -91,7 +91,17 @@ def test_an_unusual_number_of_texts_raises_an_alert(db, intake):
     assert results == ["alert", "ok", "alert"]
 
 
+@pytest.mark.parametrize("make, words", [(False, "does not exist"), (True, "is empty")])
+def test_an_empty_inbox_says_so(empty_db, tmp_path, capsys, make, words):
+    folder = tmp_path / "inbox"
+    if make:
+        (folder / "json").mkdir(parents=True)
+    show(run_daily(empty_db, load_intake(INTAKE), folder, companies=COMPANIES, now=lambda: NOW,
+                   model=None))
+    assert f"inbox {words}" in capsys.readouterr().out
+
+
 def test_a_feed_that_is_off_is_reported_and_the_rest_runs(empty_db):
     report = run_daily(empty_db, load_intake(INTAKE), EXAMPLES / "inbox", EXAMPLES / "nse",
-                       companies=COMPANIES, now=lambda: NOW)
+                       companies=COMPANIES, now=lambda: NOW, model=None)
     assert set(report.off) == {"json", "scrapes", "nse"} and report.text["typed"]["new"] == 1

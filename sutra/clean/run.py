@@ -9,7 +9,7 @@ from .copies import credit, find_story, pieces, same_text, sample
 from .entities import Names
 from .text import language, passages, tidy, trafilatura
 
-CODE = 1              # raise this when a change here changes what comes out
+CODE = 2              # raise this when a change here changes what comes out
 
 
 def version_of(intake):

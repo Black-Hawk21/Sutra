@@ -4,7 +4,7 @@ SUTRA reads news, filings and social text about Indian listed companies. It look
 
 The full design is in [docs/SUTRA_design_paper_v0.2.pdf](docs/SUTRA_design_paper_v0.2.pdf). Section numbers in the code refer to it.
 
-**Status: phases 1 and 2 of 11 are built.** Text and NSE files can be read, cleaned and checked. There is no live model and no signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
+**Status: phases 1 to 3 of 11 are built.** Texts and NSE files can be read, cleaned and checked, and an AI model turns texts into events. There is no signal yet. Nothing here has been traded or backtested, and nothing here can place an order. Research only, not investment advice.
 
 ## Start
 
@@ -67,9 +67,39 @@ python -m sutra try-model
 
 It sends three invented sentences that differ only in meaning (won, lost, may bid) and shows whether the model tells them apart. `python -m sutra try-model checker` tests the second model.
 
-**On a free key, Google uses what you send to improve its products, and people may read it.** Do not send licensed or private text. Nothing sends your articles anywhere yet; that starts in phase 3.
+**On a free key, Google uses what you send to improve its products, and people may read it.** Do not send licensed or private text. Each feed has its own switch, `send_to_ai`, in `sutra/config/intake.yaml`. `typed` and `json` are on. `scrapes` and `nse` are off.
 
 Which model does which job is set in `sutra/config/models.yaml`. To use another company later, add one class to `sutra/llm/providers.py` with two functions: one builds its request, one reads its reply.
+
+## Events
+
+An event is one step of a story: a bill passes a house, a company wins an order. First see it work on thirteen sample texts:
+
+```
+python -m sutra try-events
+```
+
+Every reply of the model is written to `try-events.txt`, so a wrong answer can be traced.
+
+Then use your own. Put files in `inbox/json` or `inbox/typed`. The daily job reads new texts, and `events` shows the stories found:
+
+```
+python -m sutra daily --inbox inbox
+python -m sutra events
+```
+
+Each step shows its stage, whether it is confirmed, how surprising it was, and the words that prove it. The AI only reads. Code checks that every quote is really in the text, reads the numbers, and looks up the chances in `sutra/config/events.yaml`.
+
+**NOT CONFIRMED** is normal at first. A step in a law needs an official document. Anything else needs one official source or two separate newspapers. The publisher must be listed in `intake.yaml`.
+
+A free key allows few requests a day. `--read 20` limits a run to 20 texts, and the rest wait for the next run. `--no-ai` leaves the AI out.
+
+**Judging the AI.** Phase 3 is finished when a person agrees with the stage of 90 out of 100 events:
+
+```
+python -m sutra events --export judge.csv     # open in Excel, write yes or no under stage_right
+python -m sutra events --labels judge.csv
+```
 
 ## What works now
 
@@ -85,6 +115,7 @@ Which model does which job is set in `sutra/config/models.yaml`. To use another 
 | Text intake | `sutra/connectors/text.py` | One door for JSON, scrapes, tables and typed text |
 | NSE reader | `sutra/connectors/nse.py` | Prices, corporate actions, securities and index lists |
 | Cleaning | `sutra/clean/` | Tidy text, lakh and crore, copies of one story, company names, adjusted prices |
+| Events | `sutra/events/` | Reads texts with the AI, checks every quote, joins steps into stories, measures surprise |
 | Quality checks | `sutra/validate/quality.py` | Silent feeds, odd counts, unexplained price moves, refused items |
 
 ## Keeping the ledger honest

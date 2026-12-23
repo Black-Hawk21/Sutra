@@ -23,8 +23,9 @@ def _any(words):
     return "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
 
 
-# Letters of Indian scripts include marks that \w does not cover.
-LETTER = r"\w\u0900-\u0DFF"
+# Letters of Indian scripts include marks that \w does not cover. The full stops
+# । and ॥ (0964, 0965) lie in the middle of the range and are not letters.
+LETTER = r"\w\u0900-\u0963\u0966-\u0DFF"
 _NUMBER = r"\d+(?:,\d+)*(?:\.\d+)?"
 _SCALE = rf"(?:[\s-]*(?:{_any(SCALES)})(?![{LETTER}]))"
 _BEFORE = [w for w in _CURRENCY if w not in ("dollars", "dollar", "rupees", "rupee", "euros",

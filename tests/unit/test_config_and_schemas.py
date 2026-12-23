@@ -9,6 +9,7 @@ from conftest import CONFIG
 from sutra.clean.companies import read as read_companies
 from sutra.config import Config, load_config, load_intake
 from sutra.core import sutra_core as core
+from sutra.events.stage import Book
 from sutra.schemas import validate
 
 PAPER = Path(__file__).parents[1] / "paper"
@@ -20,6 +21,7 @@ def test_your_own_settings_are_valid():
     load_config()
     load_intake()
     read_companies()
+    Book()
 
 
 def test_config_and_code_defaults_agree(config):

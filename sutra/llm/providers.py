@@ -85,11 +85,19 @@ class HttpModel:
                     raise ModelError(f"{self.model} answered in a shape this code does not "
                                      f"know ({problem!r}): {text[:300]}") from problem
             text = text.replace(key, "(key)")            # never show a key in an error
+            simpler = self.simplify(body, status, text)
+            if simpler is not None:
+                body = simpler
+                continue
             if status not in (0, 408, 429, 500, 502, 503, 504) or "PerDay" in text:
                 break
             if attempt < TRIES - 1:
                 self._sleep(self.wait(text, attempt))
         raise ModelError(self.explain(status, text))
+
+    def simplify(self, body, status, text):
+        """A plainer request to try after this refusal, or None."""
+        return None
 
     def wait(self, text, attempt):
         return 2.0 ** (attempt + 1)
@@ -110,13 +118,23 @@ class Gemini(HttpModel):
         # No temperature: Gemini 3.6 and newer ignore it. A run is repeated from
         # its stored replies, not by asking again.
         settings = {"maxOutputTokens": max_tokens, "responseMimeType": "application/json",
-                    "responseJsonSchema": schema}
+                    "responseJsonSchema": _without_lengths(schema)}
         if self.thinking:
             settings["thinkingConfig"] = {"thinkingLevel": self.thinking.upper()}
         return self.ADDRESS.format(self.model), {"x-goog-api-key": key}, {
             "systemInstruction": {"role": "user", "parts": [{"text": instructions}]},
             "contents": [{"role": "user", "parts": [{"text": data}]}],
             "generationConfig": settings}
+
+    def simplify(self, body, status, text):
+        # Google refuses a reply format that is too rich for it. The format is also
+        # in the instructions, and our client checks every reply, so it can go.
+        settings = body["generationConfig"]
+        if status == 400 and "responseJsonSchema" in settings and re.search(
+                r"schema|too many states|constraint", text, re.IGNORECASE):
+            return {**body, "generationConfig": {k: v for k, v in settings.items()
+                                                 if k != "responseJsonSchema"}}
+        return None
 
     def answer(self, reply):
         used = reply.get("usageMetadata", {})
@@ -164,6 +182,14 @@ class Gemini(HttpModel):
             return (f"too many requests for {self.model}. Lower requests_per_minute in "
                     f"config/models.yaml: {said}")
         return super().explain(status, text)
+
+
+def _without_lengths(schema):
+    """Limits on the length of a list make a format much harder for Gemini."""
+    if isinstance(schema, dict):
+        return {k: _without_lengths(v) for k, v in schema.items() if k not in ("maxItems",
+                                                                               "minItems")}
+    return [_without_lengths(v) for v in schema] if isinstance(schema, list) else schema
 
 
 PROVIDERS = {"gemini": Gemini}

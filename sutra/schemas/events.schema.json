@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Events",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ladders", "failed", "classes", "story_days", "reading", "relevant_words", "closed_after_days"],
+  "properties": {
+    "ladders": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "probability", "before", "needs", "means"],
+          "properties": {
+            "stage": {"type": "string", "minLength": 1},
+            "probability": {"type": "number", "minimum": 0, "maximum": 1},
+            "before": {"type": "number", "minimum": 0, "maximum": 1},
+            "needs": {"enum": ["official", "any"]},
+            "means": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["probability", "needs", "means"],
+      "properties": {
+        "probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "needs": {"type": "object", "additionalProperties": {"enum": ["official", "any"]}},
+        "means": {"type": "string"}
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ladder", "means"],
+        "properties": {
+          "ladder": {"type": "string", "minLength": 1},
+          "means": {"type": "string", "minLength": 1}
+        }
+      },
+      "propertyNames": {"pattern": "^[a-z]+\\.[a-z_]+$"}
+    },
+    "story_days": {
+      "type": "object",
+      "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texts_per_run", "words_per_text", "reread_if_longer"],
+      "properties": {
+        "texts_per_run": {"type": "integer", "minimum": 1},
+        "words_per_text": {"type": "integer", "minimum": 100},
+        "reread_if_longer": {"type": "number", "minimum": 1}
+      }
+    },
+    "relevant_words": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "closed_after_days": {"type": "number", "minimum": 0}
+  }
+}

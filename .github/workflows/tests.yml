@@ -29,4 +29,4 @@ jobs:
       - run: python -m sutra demo
       - run: >-
           python -m sutra daily --db try.duckdb --settings examples/intake.yaml
-          --companies examples/companies.yaml --inbox examples/inbox --nse examples/nse
+          --companies examples/companies.yaml --inbox examples/inbox --nse examples/nse --no-ai

@@ -9,10 +9,12 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict
                                      "enum": ["supports", "contradicts", "unrelated"]},
                          "quote": {"type": "string"}}}
 CLAIM = "Example Motors has won the state's order for 1,200 vehicles."
-CASES = [("The state has given Example Motors its order for 1,200 vehicles.", "supports"),
-         ("Example Motors lost the state's order for 1,200 vehicles to a rival.", "contradicts"),
+# "Expected to bid" can fairly be read two ways: it says nothing about winning, or it
+# shows that the order is not won yet. The one mistake is to call it support.
+CASES = [("The state has given Example Motors its order for 1,200 vehicles.", {"supports"}),
+         ("Example Motors lost the state's order for 1,200 vehicles to a rival.", {"contradicts"}),
          ("Example Motors is expected to bid for the state's order for 1,200 vehicles next "
-          "month.", "unrelated")]
+          "month.", {"unrelated", "contradicts"})]
 
 
 def main(job, model=None):
@@ -27,7 +29,7 @@ def main(job, model=None):
         for text, expected in CASES:
             got = client.ask(model, "p4_judge", SCHEMA, inputs={"claim": CLAIM},
                              documents={"doc_id": "invented", "passage": text}, max_tokens=500)
-            good = got["verdict"] == expected and got["quote"] in text
+            good = got["verdict"] in expected and got["quote"] in text
             right += good
             print(f"  {'right' if good else 'WRONG'}  {got['verdict']:<12}{text}")
     except (ModelError, InvalidReply) as problem:

@@ -2,6 +2,32 @@
 
 Choices made where the paper is silent. Newest first.
 
+## First run with the real model, 23 December 2026
+
+**Gemini 3.5 Flash-Lite got 8 of 10 checks right,** and 99% of its 74 facts had a true quote. Both misses were in the law story and came from our code (issues 26 and 27). They were recreated with the answers in `PLAIN` in `tests/scripted.py`, which gave the same output, and then fixed. The real model has not been asked again yet.
+
+**`try-events` writes every reply to `try-events.txt`,** so the next miss can be read and not guessed at.
+
+## Phase 3, 23 December 2026
+
+**The AI reads, code decides.** The model returns a class, a stage, short facts and quotes. Code finds each quote in the text, or drops the fact. An event whose stage has no quote goes to the review list.
+
+**Words aimed at an AI are cut out before it reads,** and logged. This is only the outer wall. A text can never raise its own standing, because that comes from the publisher's address.
+
+**A step must be confirmed to count.** A law needs an official document (Table 9). Other events need one official or measured source, or two separate news sources, as in Section 11. An unconfirmed step is stored and shown, and it starts no chain search.
+
+**The chance before a step** is the last confirmed chance, or the chance of the stage it must have come from, whichever is higher. This keeps surprise low when we came late.
+
+**Stories.** Code joins an event to a story when the full name of the law or order is the same, or most of the wording is. When it is unclear, the model picks from at most ten stories, or none (prompt P12, new). A finished story closes after ten days, so each quarter's results are a new story. A failed law stays open.
+
+**What costs a request.** Copies and texts on other subjects are not sent. Official texts go first, then news, then the rest. A run stops cleanly when the day's requests are used up, and nothing is read twice.
+
+**An event is dated by its text,** not by when the AI got to it. If a day's requests run out, an event can be added late with an earlier date. `event_reading.read_at` shows when it was really read.
+
+**Prompt P1 is now version 2.** It adds the parties to an event, the day it happened, and whether it is news or only recalled.
+
+**A reply format can be too rich for Google.** Then it is left out of the request. It is also in the instructions, and our own check is the one that counts.
+
 ## Model connection, 23 December 2026
 
 **Gemini for both jobs, as the owner asked,** with a free key from AI Studio for testing. The reader is Flash-Lite, the cheaper model. The checker is Flash.

@@ -5,11 +5,13 @@
 # the data. A feed with an empty licence is switched off (rule EXT-3).
 # max_gap_hours: raise an alert after twice this long without anything new.
 # backfill_lag_hours: for old data, how long after publication we could have had it.
+# send_to_ai: may texts from this feed go to the AI model in models.yaml? On a free
+# key, Google uses what it is sent and people may read it. Missing means false.
 feeds:
-  typed:    {licence: "Typed or pasted in by the operator.", max_gap_hours: null, backfill_lag_hours: 24}
-  json:     {licence: "API, personal plans, allowed private analytical usage.", max_gap_hours: 24, backfill_lag_hours: 24}
-  scrapes:  {licence: "Data from sites scrapped either manually or programmatically", max_gap_hours: 24, backfill_lag_hours: 24}
-  nse:      {licence: "", max_gap_hours: 72, backfill_lag_hours: 20}
+  typed:    {licence: "Typed or pasted in by the operator.", max_gap_hours: null, backfill_lag_hours: 24, send_to_ai: true}
+  json:     {licence: "API, personal plans, allowed private analytical usage.", max_gap_hours: 24, backfill_lag_hours: 24, send_to_ai: true}
+  scrapes:  {licence: "Data from sites scrapped either manually or programmatically", max_gap_hours: 24, backfill_lag_hours: 24, send_to_ai: false}
+  nse:      {licence: "", max_gap_hours: 72, backfill_lag_hours: 20, send_to_ai: false}
 
 # A tier says how much a publisher can prove (Section 5.1). It is looked up from
 # the web address, longest match first, so all text can go through one door.
